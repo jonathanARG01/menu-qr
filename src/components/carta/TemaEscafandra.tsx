@@ -66,7 +66,7 @@ function OjoDeBuey({ plato, className }: { plato: Plato; className: string }) {
   const remaches = Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2);
   return (
     <div
-      className={`relative shrink-0 rounded-full p-[9px] ${className}`}
+      className={`relative shrink-0 rounded-full p-[10px] ${className}`}
       style={{
         background: `conic-gradient(from 210deg, ${BRONCE_CLARO}, ${BRONCE}, ${BRONCE_OSCURO}, ${BRONCE}, ${BRONCE_CLARO})`,
         boxShadow: "0 10px 22px -8px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(0,0,0,0.25)",
@@ -76,10 +76,10 @@ function OjoDeBuey({ plato, className }: { plato: Plato; className: string }) {
         <span
           key={a}
           aria-hidden
-          className="absolute h-[5px] w-[5px] rounded-full"
+          className="absolute h-[6px] w-[6px] rounded-full"
           style={{
-            left: `${(50 + Math.cos(a) * 45.5).toFixed(2)}%`,
-            top: `${(50 + Math.sin(a) * 45.5).toFixed(2)}%`,
+            left: `${(50 + Math.cos(a) * 46.5).toFixed(2)}%`,
+            top: `${(50 + Math.sin(a) * 46.5).toFixed(2)}%`,
             transform: "translate(-50%, -50%)",
             background: `radial-gradient(circle at 35% 35%, ${BRONCE_CLARO}, ${BRONCE_OSCURO})`,
           }}
@@ -97,7 +97,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
   const acento = restaurante.color_primario;
   const { t, ajustes } = useCarta();
   const portada = ajustes.portada;
-  const neon = `drop-shadow(0 0 2px ${acento}) drop-shadow(0 0 7px ${acento}) drop-shadow(0 0 20px ${acento}aa)`;
+  const neon = `drop-shadow(0 0 14px ${acento}55)`;
   const tarjetaPlato = "cursor-pointer rounded-2xl transition hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2";
 
   return (
@@ -107,7 +107,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
         {
           color: TEXTO,
           backgroundColor: OSCURO,
-          backgroundImage: `linear-gradient(180deg, rgba(8,20,12,0.72), rgba(8,20,12,0.86) 40%, rgba(6,14,9,0.92)), ${MURO}`,
+          backgroundImage: `linear-gradient(180deg, rgba(9,20,13,0.9), rgba(8,18,12,0.95) 40%, rgba(6,14,9,0.97)), ${MURO}`,
           backgroundSize: "auto, 72px 72px",
           "--acento": acento,
           "--sobre-acento": textoSobre(acento),
@@ -124,7 +124,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
       <header
         className="relative overflow-hidden text-center"
         style={{
-          backgroundImage: `radial-gradient(ellipse 50% 45% at 50% 55%, ${acento}26, transparent 70%), linear-gradient(180deg, rgba(4,12,6,0.28), rgba(4,12,6,0.4) 70%, rgba(8,20,12,0.8)), ${MURO}`,
+          backgroundImage: `radial-gradient(ellipse 50% 45% at 50% 55%, ${acento}26, transparent 70%), linear-gradient(180deg, rgba(4,12,6,0.55), rgba(4,12,6,0.65) 70%, rgba(9,20,13,0.92)), ${MURO}`,
           backgroundSize: "auto, auto, 72px 72px",
         }}
       >
@@ -147,7 +147,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
             {restaurante.logo_url ? (
               <Logo
                 restaurante={restaurante}
-                className="neon-letrero mx-auto h-44 w-auto max-w-[80%] object-contain @md:h-56 @5xl:h-64"
+                className="neon-letrero mx-auto h-52 w-auto max-w-[85%] object-contain @md:h-64 @5xl:h-72"
                 style={{ filter: neon }}
               />
             ) : (
@@ -174,7 +174,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
         </div>
       </header>
 
-      {secciones.length > 0 && <NavCategorias categorias={secciones} claseChip="uppercase tracking-[0.12em] text-[12px]" claseAncho="max-w-6xl" />}
+      {secciones.length > 0 && <NavCategorias categorias={secciones} claseChip="uppercase tracking-[0.12em] text-[12px]" claseAncho="max-w-6xl" conIconos />}
 
       <main className="mx-auto max-w-6xl px-5 @5xl:px-8">
         {secciones.length === 0 && <CartaVacia />}
@@ -212,7 +212,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
               </p>
 
               {conFoto.length > 0 && (
-                <ul className="grid gap-x-6 gap-y-3 @2xl:grid-cols-2 @5xl:grid-cols-3 @5xl:gap-x-8 @5xl:gap-y-5">
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-4 @3xl:grid-cols-2 @6xl:gap-x-10 @6xl:gap-y-6">
                   {conFoto.map((plato) => (
                     <li
                       key={plato.id}
@@ -220,19 +220,19 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                       role="button"
                       tabIndex={0}
                       aria-label={plato.nombre}
-                      className={`flex items-center gap-4 p-2 ${tarjetaPlato}`}
+                      className={`flex min-w-0 items-center gap-4 p-2 ${tarjetaPlato}`}
                       style={{ outlineColor: acento }}
                     >
-                      <OjoDeBuey plato={plato} className="h-[6.5rem] w-[6.5rem]" />
+                      <OjoDeBuey plato={plato} className="h-32 w-32 @md:h-40 @md:w-40 @5xl:h-44 @5xl:w-44" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-3">
-                          <h3 className="text-[15px] font-semibold uppercase leading-snug tracking-wide">{plato.nombre}</h3>
-                          <span className="shrink-0 font-semibold tabular-nums" style={{ color: acento }}>
+                          <h3 className="text-base font-semibold uppercase leading-snug tracking-wide @5xl:text-lg">{plato.nombre}</h3>
+                          <span className="shrink-0 text-base font-semibold tabular-nums @5xl:text-lg" style={{ color: acento }}>
                             {precio(plato, restaurante)}
                           </span>
                         </div>
                         {plato.descripcion && (
-                          <p className="mt-1 line-clamp-3 text-[12.5px] leading-snug" style={{ color: SUAVE }}>
+                          <p className="mt-1 line-clamp-4 text-[13.5px] leading-snug @5xl:text-sm" style={{ color: SUAVE }}>
                             {plato.descripcion}
                           </p>
                         )}

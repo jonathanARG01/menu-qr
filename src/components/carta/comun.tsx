@@ -476,6 +476,44 @@ const ICONOS_POR_NOMBRE: [RegExp, string][] = [
 export const iconoSugerido = (nombre: string, descripcion?: string | null) =>
   ICONOS_POR_NOMBRE.find(([re]) => re.test(normalizar(nombre)))?.[1] ?? ARCHIVO[emojiPlato(nombre, descripcion)] ?? "plato";
 
+// Ilustración para una categoría según su nombre (en español, antes de traducir); null si no hay una que calce.
+const ICONOS_CATEGORIA: [RegExp, string][] = [
+  [/desayun|brunch|huevo/, "huevo"],
+  [/mocktail|sin alcohol/, "trago"],
+  [/coctel|cocktail|trago/, "coctel"],
+  [/bruschett|tostad|sandwich|sanguch/, "pan"],
+  [/ensalad/, "ensalada"],
+  [/pasta|fideo|risott/, "pasta"],
+  [/pizza/, "pizza"],
+  [/sushi|roll/, "sushi"],
+  [/hamburgues|burger/, "hamburguesa"],
+  [/sopa|crema|caldo/, "sopa"],
+  [/pescado|marisc|del mar|ceviche/, "pescado"],
+  [/fondo|principal|carne|parrill|plato/, "carne"],
+  [/entrada|picoteo|tapa|para compartir/, "queso"],
+  [/agregado|acompan|guarnic/, "papas"],
+  [/postre|dulce|torta|pastel/, "torta"],
+  [/helado/, "helado"],
+  [/cafe|cafeteria/, "cafe"],
+  [/\bte\b|infusion/, "te"],
+  [/pisco/, "limon"],
+  [/\bgin\b/, "lima"],
+  [/\bron\b|rum/, "coco"],
+  [/vodka/, "hielo"],
+  [/whisk/, "vaso"],
+  [/spritz|sangri|aperitivo/, "naranja"],
+  [/licor|bajativ|destilad/, "brindis"],
+  [/cerveza|schop/, "cervezas"],
+  [/espumant|champan/, "champana"],
+  [/vino/, "vino"],
+  [/jugo|bebida|refresco|gaseosa/, "jugo"],
+];
+export const iconoCategoria = (nombre: string) => {
+  const n = normalizar(nombre);
+  const id = ICONOS_CATEGORIA.find(([re]) => re.test(n))?.[1];
+  return id ? urlIcono(id) : null;
+};
+
 // El ícono que eligió el restaurante para el plato; si no eligió, el que corresponde por su nombre.
 export const imagenDefecto = (nombre: string, descripcion?: string | null, icono?: string | null) =>
   iconoValido(icono) ? urlIcono(icono) : urlIcono(iconoSugerido(nombre, descripcion));
