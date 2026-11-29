@@ -35,7 +35,8 @@ export function Destacados({
         {platos.map((plato) => (
           <article
             key={plato.id}
-            className="flex w-60 shrink-0 flex-col overflow-hidden rounded-2xl shadow-lg"
+            data-plato={plato.id}
+            className="flex w-60 shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl shadow-lg"
             style={{ background: "var(--dest-bg, rgba(255,255,255,0.08))", color: "var(--dest-text, inherit)" }}
           >
             {plato.foto_url ? (

@@ -153,6 +153,8 @@ export type Ajustes = {
   };
   // Los platos sin foto muestran una imagen ilustrada según lo que son (archivos en public/defecto).
   imagenes_defecto: boolean;
+  // Foto de portada arriba de la carta (la terraza, la fachada…), en los diseños que la usan.
+  portada: string;
   // Redes sociales y sitio web que se muestran al final de la carta (ver lib/redes.ts).
   redes: Redes;
   // Miniatura del plato en las comandas de cocina y en los avisos del salón.
@@ -255,6 +257,7 @@ export const AJUSTES_BASE: Ajustes = {
   resenas: { pedir: true, google_url: "" },
   cobro_online: { activo: false },
   imagenes_defecto: false,
+  portada: "",
   redes: REDES_VACIAS,
   miniaturas: true,
   avatares: true,
@@ -288,6 +291,7 @@ export function leerAjustes(guardado?: Partial<Ajustes> | null): Ajustes {
     estaciones: listaTextos(g.estaciones, AJUSTES_BASE.estaciones),
     alertas: { ...AJUSTES_BASE.alertas, ...(g.alertas ?? {}) },
     imagenes_defecto: g.imagenes_defecto === true,
+    portada: typeof g.portada === "string" ? g.portada.trim().slice(0, 500) : "",
     redes: leerRedes(g.redes),
     miniaturas: g.miniaturas !== false,
     avatares: g.avatares !== false,

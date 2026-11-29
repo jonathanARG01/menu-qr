@@ -14,13 +14,14 @@ export function FotoCuadro({ plato, className, style }: { plato: Plato; classNam
         alt={plato.nombre}
         loading="lazy"
         decoding="async"
-        className={`object-cover ${className}`}
+        data-plato={plato.id}
+        className={`cursor-pointer object-cover ${className}`}
         style={style}
       />
     );
   }
   return (
-    <span aria-hidden className={`flex items-center justify-center ${className}`} style={style}>
+    <span aria-hidden data-plato={plato.id} className={`flex cursor-pointer items-center justify-center ${className}`} style={style}>
       <SinFoto plato={plato} />
     </span>
   );

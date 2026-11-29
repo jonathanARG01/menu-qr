@@ -41,6 +41,7 @@ import { TemaPorteno } from "./TemaPorteno";
 import { TemaPintor } from "./TemaPintor";
 import { TemaEscafandra } from "./TemaEscafandra";
 import { useCartaViva } from "./useCartaViva";
+import { DetallePlato, useDetallePlato } from "./DetallePlato";
 
 const TEMAS: Record<Tema, (props: PropsTema) => React.ReactNode> = {
   clasico: TemaClasico,
@@ -116,9 +117,11 @@ function CartaTraducida({ restaurante, secciones, vistaPrevia, tema, promos = []
     [restaurante, secciones, idioma],
   );
 
+  const detalle = useDetallePlato();
+
   // Contenedor con consultas de tamaño: el diseño se adapta al ancho de la carta, también en la vista previa del panel.
   return (
-    <div className="@container relative">
+    <div className="@container relative" onClick={detalle.onClick} onKeyDown={detalle.onKeyDown}>
       {promos.length > 0 && <BannerPromos promos={promos} />}
       <Componente
         restaurante={traducido.restaurante}
@@ -131,6 +134,14 @@ function CartaTraducida({ restaurante, secciones, vistaPrevia, tema, promos = []
           </>
         }
       />
+      {detalle.abierto && (
+        <DetallePlato
+          abierto={detalle.abierto}
+          restaurante={traducido.restaurante}
+          secciones={traducido.secciones}
+          onCerrar={detalle.cerrar}
+        />
+      )}
     </div>
   );
 }
