@@ -64,6 +64,7 @@ const MUESTRA_FUENTE: Record<Tema, string> = {
   muro: "uppercase tracking-[0.3em]",
   porteno: "f-marker uppercase",
   pintor: "f-vibes text-2xl",
+  escafandra: "uppercase tracking-[0.3em]",
 };
 
 const NOMBRE_SONIDO: Record<SonidoHoja, string> = {
@@ -81,6 +82,8 @@ const SQL_TEMA = (t: Tema) =>
       ? "0006_temas_nuevos.sql"
       : t === "pintor"
         ? "0037_tema_pintor.sql"
+        : t === "escafandra"
+          ? "0042_tema_escafandra.sql"
         : TEMA_INFO[t].grupo === "cafeterias"
           ? "0033_temas_cafeteria.sql"
         : "0007_destacados_y_temas.sql";
