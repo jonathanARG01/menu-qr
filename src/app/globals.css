@@ -423,3 +423,122 @@ body {
     animation: none;
   }
 }
+
+/* ── Escafandra: animaciones (se activan con JS al montar la carta; sin JS todo se ve igual, quieto) ── */
+.esc-anim [data-revelar] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.65s ease,
+    transform 0.75s cubic-bezier(0.2, 0.75, 0.2, 1),
+    background-color 0.2s ease;
+  transition-delay: var(--retraso, 0ms), var(--retraso, 0ms), 0ms;
+}
+.esc-anim [data-revelar].visto {
+  opacity: 1;
+  transform: none;
+}
+/* El ojo de buey entra girando, como si se atornillara. */
+.esc-anim [data-revelar] .ojo-buey {
+  transform: rotate(-70deg) scale(0.85);
+  transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) var(--retraso, 0ms);
+}
+.esc-anim [data-revelar].visto .ojo-buey {
+  transform: none;
+}
+/* El letrero de cada categoría se enciende al aparecer. */
+.esc-anim h2[data-revelar].visto .letrero {
+  animation: neon-encender 1.2s linear both;
+}
+/* La foto del plato se acerca un poco al pasar el dedo o el mouse. */
+.ojo-buey img {
+  transition: transform 0.5s ease;
+}
+[data-plato]:hover .ojo-buey img,
+[data-plato]:active .ojo-buey img {
+  transform: scale(1.08);
+}
+.esc-anim [data-revelar].visto[data-plato]:active {
+  transform: scale(0.985);
+  transition-delay: 0ms;
+}
+/* La portada entra con un acercamiento lento. */
+@keyframes portada-zoom {
+  from {
+    transform: scale(1.14);
+  }
+}
+.portada-anim {
+  animation: portada-zoom 14s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+/* Burbujas que suben por el muro del encabezado. */
+@keyframes burbuja {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(var(--deriva, 0px), -340px);
+    opacity: 0;
+  }
+}
+.burbuja {
+  position: absolute;
+  bottom: -14px;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.35), transparent 45%);
+  opacity: 0;
+  animation: burbuja var(--dur, 9s) ease-in var(--retraso, 0s) infinite;
+}
+/* Detalle del plato: el fondo se oscurece suave y al cerrar baja. */
+@keyframes fondo-entrada {
+  from {
+    opacity: 0;
+  }
+}
+.animar-fondo {
+  animation: fondo-entrada 0.25s ease-out;
+}
+@keyframes foto-detalle {
+  from {
+    transform: scale(1.1);
+  }
+}
+.animar-foto-detalle {
+  animation: foto-detalle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.detalle-saliendo {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.detalle-saliendo .animar-detalle {
+  transform: translateY(32px);
+  transition: transform 0.2s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .esc-anim [data-revelar],
+  .esc-anim [data-revelar] .ojo-buey {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .esc-anim h2[data-revelar].visto .letrero,
+  .portada-anim,
+  .burbuja,
+  .animar-fondo,
+  .animar-foto-detalle {
+    animation: none;
+  }
+  .burbuja {
+    display: none;
+  }
+  .ojo-buey img,
+  .detalle-saliendo,
+  .detalle-saliendo .animar-detalle {
+    transition: none;
+  }
+}

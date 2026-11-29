@@ -58,10 +58,16 @@ export function DetallePlato({
   onCerrar: () => void;
 }) {
   const { t, moneda } = useCarta();
+  // Al cerrar, primero se anima la salida y después se quita.
+  const [saliendo, setSaliendo] = useState(false);
+  const cerrar = useCallback(() => {
+    setSaliendo(true);
+    window.setTimeout(onCerrar, 190);
+  }, [onCerrar]);
   const plato = useMemo(() => secciones.flatMap((s) => s.platos).find((p) => p.id === abierto.id), [secciones, abierto.id]);
 
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === "Escape" && onCerrar();
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && cerrar();
     const antes = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", tecla);
@@ -69,7 +75,7 @@ export function DetallePlato({
       document.body.style.overflow = antes;
       window.removeEventListener("keydown", tecla);
     };
-  }, [onCerrar]);
+  }, [cerrar]);
 
   if (!plato) return null;
   const grupos = gruposDe(plato);
@@ -80,9 +86,9 @@ export function DetallePlato({
       role="dialog"
       aria-modal="true"
       aria-label={plato.nombre}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-[2px] sm:items-center sm:p-6"
+      className={`animar-fondo fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-[2px] sm:items-center sm:p-6 ${saliendo ? "detalle-saliendo" : ""}`}
       style={abierto.estilo}
-      onClick={(e) => e.target === e.currentTarget && onCerrar()}
+      onClick={(e) => e.target === e.currentTarget && cerrar()}
     >
       <div
         className="animar-detalle relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl shadow-2xl sm:rounded-3xl"
@@ -90,7 +96,7 @@ export function DetallePlato({
       >
         <button
           type="button"
-          onClick={onCerrar}
+          onClick={cerrar}
           aria-label={t("cerrar")}
           className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-xl leading-none text-white backdrop-blur"
         >
@@ -98,8 +104,10 @@ export function DetallePlato({
         </button>
         <div className="overflow-y-auto">
           {plato.foto_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={plato.foto_url} alt={plato.nombre} className="aspect-[4/3] w-full bg-black/20 object-cover" />
+            <div className="overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={plato.foto_url} alt={plato.nombre} className="animar-foto-detalle aspect-[4/3] w-full bg-black/20 object-cover" />
+            </div>
           ) : (
             <span aria-hidden className="flex aspect-[2/1] w-full items-center justify-center text-7xl" style={{ background: "color-mix(in srgb, currentColor 7%, transparent)" }}>
               <SinFoto plato={plato} />
