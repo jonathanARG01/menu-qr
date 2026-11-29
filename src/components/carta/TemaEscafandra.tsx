@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { textoSobre } from "@/lib/utils";
 import type { Plato } from "@/lib/types";
 import { CartaVacia, Etiquetas, FotoRedonda, IconoPlato, Logo, precio, idSeccion, type PropsTema } from "./comun";
@@ -61,12 +62,77 @@ function Olas({ color, className = "" }: { color: string; className?: string }) 
   );
 }
 
+// Burbujas que suben por el encabezado (solo CSS): [izquierda %, tamaño px, duración s, retraso s, deriva px].
+const BURBUJAS: [number, number, number, number, number][] = [
+  [6, 10, 9, 0, 14],
+  [14, 6, 7, 3, -10],
+  [23, 14, 11, 6, 18],
+  [77, 8, 8, 1.5, -14],
+  [85, 12, 10, 4.5, 12],
+  [93, 6, 7.5, 7, -8],
+  [64, 7, 9.5, 9, 10],
+];
+
+function Burbujas({ color }: { color: string }) {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden" style={{ color }}>
+      {BURBUJAS.map(([x, t, dur, retraso, deriva], i) => (
+        <span
+          key={i}
+          className="burbuja"
+          style={
+            {
+              left: `${x}%`,
+              width: t,
+              height: t,
+              "--dur": `${dur}s`,
+              "--retraso": `${retraso}s`,
+              "--deriva": `${deriva}px`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+// Los platos y letreros aparecen al llegar a la pantalla (los ojos de buey entran girando, como si se atornillaran).
+function useRevelar() {
+  const raiz = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas)
+          if (e.isIntersecting) {
+            e.target.classList.add("visto");
+            obs.unobserve(e.target);
+          }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    const mirar = () => el.querySelectorAll("[data-revelar]:not(.visto)").forEach((n) => obs.observe(n));
+    mirar();
+    el.classList.add("esc-anim");
+    // Si cambian los platos (otro idioma, carta en vivo), los nuevos también se revelan.
+    const cambios = new MutationObserver(mirar);
+    cambios.observe(el, { childList: true, subtree: true });
+    return () => {
+      obs.disconnect();
+      cambios.disconnect();
+    };
+  }, []);
+  return raiz;
+}
+
 // Anillo de bronce con remaches, como el ojo de buey del casco.
 function OjoDeBuey({ plato, className }: { plato: Plato; className: string }) {
   const remaches = Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2);
   return (
     <div
-      className={`relative shrink-0 rounded-full p-[10px] ${className}`}
+      className={`ojo-buey relative shrink-0 rounded-full p-[10px] ${className}`}
       style={{
         background: `conic-gradient(from 210deg, ${BRONCE_CLARO}, ${BRONCE}, ${BRONCE_OSCURO}, ${BRONCE}, ${BRONCE_CLARO})`,
         boxShadow: "0 10px 22px -8px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(0,0,0,0.25)",
@@ -98,10 +164,12 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
   const { t, ajustes } = useCarta();
   const portada = ajustes.portada;
   const neon = `drop-shadow(0 0 14px ${acento}55)`;
-  const tarjetaPlato = "cursor-pointer rounded-2xl transition hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2";
+  const tarjetaPlato = "cursor-pointer rounded-2xl hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2";
+  const raiz = useRevelar();
 
   return (
     <div
+      ref={raiz}
       className={`f-montserrat pb-28 ${vistaPrevia ? "" : "min-h-screen"}`}
       style={
         {
@@ -128,6 +196,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
           backgroundSize: "auto, auto, 72px 72px",
         }}
       >
+        <Burbujas color={acento} />
         <SelectorIdioma
           className="absolute right-4 top-4 z-20"
           style={{ background: "rgba(0,0,0,0.45)", color: TEXTO, backdropFilter: "blur(4px)" }}
@@ -139,7 +208,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
               className="relative h-56 [mask-image:linear-gradient(180deg,#000_55%,transparent)] @md:h-80 @5xl:order-2 @5xl:h-[26rem] @5xl:overflow-hidden @5xl:rounded-[2rem] @5xl:shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)] @5xl:[mask-image:none]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={portada} alt="" className="h-full w-full object-cover" />
+              <img src={portada} alt="" className="portada-anim h-full w-full object-cover" />
             </div>
           )}
           {/* El letrero de neón sobre la enredadera. */}
@@ -191,10 +260,10 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
           return (
             <section key={seccion.id} id={idSeccion(seccion.id)} className="scroll-mt-16 pt-12">
               {/* Cada categoría es un letrero de neón; abajo, la profundidad: cada una baja 10 metros. */}
-              <h2 className="mb-6 flex items-center gap-3">
+              <h2 data-revelar className="mb-6 flex items-center gap-3">
                 <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${acento}aa)` }} />
                 <span
-                  className="rounded-full px-5 py-1.5 text-center text-[15px] font-semibold uppercase tracking-[0.22em]"
+                  className="letrero rounded-full px-5 py-1.5 text-center text-[15px] font-semibold uppercase tracking-[0.22em]"
                   style={{
                     color: "#fff1dc",
                     border: "2px solid #ffd6a6",
@@ -213,15 +282,16 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
 
               {conFoto.length > 0 && (
                 <ul className="grid grid-cols-1 gap-x-6 gap-y-4 @3xl:grid-cols-2 @6xl:gap-x-10 @6xl:gap-y-6">
-                  {conFoto.map((plato) => (
+                  {conFoto.map((plato, n) => (
                     <li
                       key={plato.id}
                       data-plato={plato.id}
+                      data-revelar
+                      style={{ outlineColor: acento, "--retraso": `${(n % 2) * 90}ms` } as React.CSSProperties}
                       role="button"
                       tabIndex={0}
                       aria-label={plato.nombre}
                       className={`flex min-w-0 items-center gap-4 p-2 ${tarjetaPlato}`}
-                      style={{ outlineColor: acento }}
                     >
                       <OjoDeBuey plato={plato} className="h-32 w-32 @md:h-40 @md:w-40 @5xl:h-44 @5xl:w-44" />
                       <div className="min-w-0 flex-1">
@@ -251,15 +321,16 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                   className={`grid gap-x-8 gap-y-1 rounded-2xl px-2 py-3 @3xl:grid-cols-2 @3xl:px-4 @6xl:grid-cols-3 ${conFoto.length ? "mt-8" : ""}`}
                   style={{ background: "rgba(5,14,8,0.55)", border: `1px solid ${acento}40`, backdropFilter: "blur(2px)" }}
                 >
-                  {sinFoto.map((plato) => (
+                  {sinFoto.map((plato, n) => (
                     <li
                       key={plato.id}
                       data-plato={plato.id}
+                      data-revelar
+                      style={{ outlineColor: acento, "--retraso": `${(n % 3) * 60}ms` } as React.CSSProperties}
                       role="button"
                       tabIndex={0}
                       aria-label={plato.nombre}
                       className={`px-2 py-2 ${tarjetaPlato}`}
-                      style={{ outlineColor: acento }}
                     >
                       <div className="flex items-baseline gap-3">
                         <IconoPlato plato={plato} className="h-6 w-6 self-center" />

@@ -67,7 +67,7 @@ export function NavCategorias({
                 document.getElementById(idSeccion(c.id))?.scrollIntoView({ behavior: "smooth", block: "start" });
                 setActiva(c.id);
               }}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${conIconos && c.ilustracion ? "pl-2" : ""} ${claseChip}`}
+              className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300 ${conIconos && c.ilustracion ? "pl-2" : ""} ${claseChip}`}
               style={
                 esActiva
                   ? { background: "var(--chip-activo-bg)", color: "var(--chip-activo-text)" }
@@ -76,7 +76,7 @@ export function NavCategorias({
             >
               {conIconos && c.ilustracion && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.ilustracion} alt="" aria-hidden className="h-6 w-6 shrink-0 object-contain" />
+                <img src={c.ilustracion} alt="" aria-hidden className={`h-6 w-6 shrink-0 object-contain transition-transform duration-300 ${esActiva ? "-rotate-6 scale-125" : ""}`} />
               )}
               {c.nombre}
             </a>
