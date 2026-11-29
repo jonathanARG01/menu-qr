@@ -7,48 +7,54 @@ import { useCarta } from "./contexto";
 import { NavCategorias } from "./NavCategorias";
 import { SelectorIdioma } from "./SelectorIdioma";
 
-// Grafito con bronce, como un casco de buzo: la carta "baja" hacia el mar a medida que se recorre.
-const GRAFITO = "#3a3839";
-const PROFUNDO = "#16191d";
-const TEXTO = "#ece6d6";
-const SUAVE = "#b9b2a2";
+// Un muro verde de enredadera con el letrero de neón encendido, como el de la terraza: la carta se lee sobre el muro
+// y las fotos van en ojos de buey de bronce, como el casco de buzo.
+const OSCURO = "#0a170f";
+const TEXTO = "#f4ecdc";
+const SUAVE = "#bcc5b2";
 const BRONCE_CLARO = "#e6d58e";
+const BRONCE = "#b9a548";
 const BRONCE_OSCURO = "#6f6326";
 
-// Burbujas que suben desde el fondo del encabezado.
-const BURBUJAS: [number, number, number][] = [
-  [8, 82, 5],
-  [14, 60, 3],
-  [20, 30, 7],
-  [27, 70, 2.5],
-  [74, 22, 4],
-  [80, 58, 6],
-  [86, 36, 2.5],
-  [92, 74, 4.5],
-  [70, 84, 3],
-];
+// Textura de seto (hojas chicas de distintos verdes) generada una sola vez y siempre igual, en un SVG que se repite.
+const MURO = (() => {
+  let semilla = 7;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) - 1) / 2147483646;
+  const verdes = ["#1d4a22", "#24592a", "#2f6d30", "#3b7f35", "#4a933d", "#1a3f1e", "#5aa646"];
+  const lado = 64;
+  const hojas: string[] = [];
+  for (let i = 0; i < 260; i++) {
+    const x = azar() * lado;
+    const y = azar() * lado;
+    const rx = 1.5 + azar() * 1.9;
+    const ry = rx * (0.45 + azar() * 0.2);
+    const giro = Math.round(azar() * 180);
+    const color = verdes[Math.floor(azar() * verdes.length)];
+    // Las hojas del borde se repiten del otro lado para que el patrón no muestre costuras.
+    for (const dx of [-lado, 0, lado])
+      for (const dy of [-lado, 0, lado]) {
+        const cx = x + dx;
+        const cy = y + dy;
+        if (cx < -6 || cx > lado + 6 || cy < -6 || cy > lado + 6) continue;
+        hojas.push(
+          `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${color}" transform="rotate(${giro} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`,
+        );
+      }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}"><rect width="${lado}" height="${lado}" fill="#0f2913"/>${hojas.join("")}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 
-function Burbujas({ color }: { color: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
-      {BURBUJAS.map(([x, y, r], i) => (
-        <g key={i} opacity={0.18 + (i % 3) * 0.08}>
-          <ellipse cx={x} cy={y} rx={r * 0.55} ry={r * 0.55 * 1.6} fill="none" stroke={color} strokeWidth={0.35} />
-          <ellipse cx={x - r * 0.18} cy={y - r * 0.35} rx={r * 0.12} ry={r * 0.2} fill={color} opacity={0.7} />
-        </g>
-      ))}
-    </svg>
-  );
-}
+const brillo = (acento: string) => `0 0 4px ${acento}, 0 0 12px ${acento}cc, 0 0 28px ${acento}88`;
 
 function Olas({ color, className = "" }: { color: string; className?: string }) {
   return (
-    <svg aria-hidden viewBox="0 0 240 16" className={className}>
+    <svg aria-hidden viewBox="0 0 240 16" className={className} style={{ filter: `drop-shadow(0 0 3px ${color}) drop-shadow(0 0 8px ${color}99)` }}>
       <path
         d="M0 8 Q 15 0 30 8 T 60 8 T 90 8 T 120 8 T 150 8 T 180 8 T 210 8 T 240 8"
         fill="none"
-        stroke={color}
-        strokeWidth="1.4"
+        stroke="#ffe7c7"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
     </svg>
@@ -56,14 +62,14 @@ function Olas({ color, className = "" }: { color: string; className?: string }) 
 }
 
 // Anillo de bronce con remaches, como el ojo de buey del casco.
-function OjoDeBuey({ plato, className, acento }: { plato: Plato; className: string; acento: string }) {
+function OjoDeBuey({ plato, className }: { plato: Plato; className: string }) {
   const remaches = Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2);
   return (
     <div
       className={`relative shrink-0 rounded-full p-[9px] ${className}`}
       style={{
-        background: `conic-gradient(from 210deg, ${BRONCE_CLARO}, ${acento}, ${BRONCE_OSCURO}, ${acento}, ${BRONCE_CLARO})`,
-        boxShadow: "0 10px 22px -8px rgba(0,0,0,0.75), inset 0 0 0 1px rgba(0,0,0,0.25)",
+        background: `conic-gradient(from 210deg, ${BRONCE_CLARO}, ${BRONCE}, ${BRONCE_OSCURO}, ${BRONCE}, ${BRONCE_CLARO})`,
+        boxShadow: "0 10px 22px -8px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(0,0,0,0.25)",
       }}
     >
       {remaches.map((a) => (
@@ -79,17 +85,20 @@ function OjoDeBuey({ plato, className, acento }: { plato: Plato; className: stri
           }}
         />
       ))}
-      <div className="h-full w-full overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 2px ${PROFUNDO}`, background: "#2a2829" }}>
+      <div className="h-full w-full overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 2px ${OSCURO}`, background: "#132a1b" }}>
         <FotoRedonda plato={plato} className="h-full w-full text-3xl" />
       </div>
     </div>
   );
 }
 
-// Grafito y bronce con fotos en ojos de buey: pensado para restaurantes de mar con coctelería.
+// Muro verde, letrero de neón y ojos de buey: pensado para terrazas y bares de mar con coctelería.
 export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: PropsTema) {
   const acento = restaurante.color_primario;
-  const { t } = useCarta();
+  const { t, ajustes } = useCarta();
+  const portada = ajustes.portada;
+  const neon = `drop-shadow(0 0 2px ${acento}) drop-shadow(0 0 7px ${acento}) drop-shadow(0 0 20px ${acento}aa)`;
+  const tarjetaPlato = "cursor-pointer rounded-2xl transition hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2";
 
   return (
     <div
@@ -97,39 +106,71 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
       style={
         {
           color: TEXTO,
-          backgroundColor: PROFUNDO,
-          backgroundImage: `linear-gradient(180deg, ${GRAFITO} 0%, #2b2a2c 30%, #1f2226 65%, ${PROFUNDO} 100%)`,
+          backgroundColor: OSCURO,
+          backgroundImage: `linear-gradient(180deg, rgba(8,20,12,0.72), rgba(8,20,12,0.86) 40%, rgba(6,14,9,0.92)), ${MURO}`,
+          backgroundSize: "auto, 72px 72px",
           "--acento": acento,
           "--sobre-acento": textoSobre(acento),
-          "--nav-bg": "rgba(42,41,43,0.92)",
-          "--chip-bg": "rgba(255,255,255,0.05)",
+          "--nav-bg": "rgba(9,22,14,0.93)",
+          "--chip-bg": "rgba(255,255,255,0.06)",
           "--chip-text": SUAVE,
           "--chip-activo-bg": acento,
           "--chip-activo-text": textoSobre(acento),
-          "--pie-bg": "#24252a",
+          "--pie-bg": "#0f2417",
           "--pie-text": TEXTO,
         } as React.CSSProperties
       }
     >
-      <header className="relative overflow-hidden px-6 pb-8 pt-12 text-center">
-        <Burbujas color={acento} />
-        <SelectorIdioma className="absolute right-4 top-4 z-10" style={{ background: "rgba(255,255,255,0.08)", color: TEXTO }} />
-        <div className="relative">
-          <Logo restaurante={restaurante} className="mx-auto h-36 w-36 rounded-full object-cover @md:h-44 @md:w-44 @5xl:h-52 @5xl:w-52" />
-          {!restaurante.logo_url && (
-            <h1 className="text-4xl font-normal uppercase tracking-[0.3em]" style={{ color: acento }}>
-              {restaurante.nombre}
-            </h1>
+      <header
+        className="relative overflow-hidden text-center"
+        style={{
+          backgroundImage: `radial-gradient(ellipse 50% 45% at 50% 55%, ${acento}26, transparent 70%), linear-gradient(180deg, rgba(4,12,6,0.28), rgba(4,12,6,0.4) 70%, rgba(8,20,12,0.8)), ${MURO}`,
+          backgroundSize: "auto, auto, 72px 72px",
+        }}
+      >
+        <SelectorIdioma
+          className="absolute right-4 top-4 z-20"
+          style={{ background: "rgba(0,0,0,0.45)", color: TEXTO, backdropFilter: "blur(4px)" }}
+        />
+        <div className={`relative mx-auto max-w-6xl ${portada ? "@5xl:grid @5xl:grid-cols-[1fr_1.15fr] @5xl:items-center @5xl:gap-12 @5xl:px-8 @5xl:py-14" : ""}`}>
+          {/* La foto de portada: arriba en el celular, como una ventana sobre el muro en pantallas anchas. */}
+          {portada && (
+            <div
+              className="relative h-56 [mask-image:linear-gradient(180deg,#000_55%,transparent)] @md:h-80 @5xl:order-2 @5xl:h-[26rem] @5xl:overflow-hidden @5xl:rounded-[2rem] @5xl:shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)] @5xl:[mask-image:none]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={portada} alt="" className="h-full w-full object-cover" />
+            </div>
           )}
-          <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.55em]" style={{ color: acento }}>
-            {t("carta")}
-          </p>
-          {restaurante.descripcion && (
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed" style={{ color: SUAVE }}>
-              {restaurante.descripcion}
+          {/* El letrero de neón sobre la enredadera. */}
+          <div className={`relative px-6 pb-10 ${portada ? "-mt-6 @5xl:mt-0 @5xl:pb-0" : "pt-12"}`}>
+            {restaurante.logo_url ? (
+              <Logo
+                restaurante={restaurante}
+                className="neon-letrero mx-auto h-44 w-auto max-w-[80%] object-contain @md:h-56 @5xl:h-64"
+                style={{ filter: neon }}
+              />
+            ) : (
+              <h1
+                className="neon-letrero text-4xl font-light uppercase tracking-[0.3em] @md:text-5xl"
+                style={{ color: "#fff1dc", textShadow: brillo(acento) }}
+              >
+                {restaurante.nombre}
+              </h1>
+            )}
+            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.55em]" style={{ color: "#ffe2bf", textShadow: brillo(acento) }}>
+              {t("carta")}
             </p>
-          )}
-          <Olas color={acento} className="mx-auto mt-6 h-3 w-40 opacity-70" />
+            {restaurante.descripcion && (
+              <p
+                className="mx-auto mt-4 max-w-md rounded-2xl px-4 py-3 text-sm leading-relaxed"
+                style={{ color: TEXTO, background: "rgba(5,14,8,0.66)", backdropFilter: "blur(3px)" }}
+              >
+                {restaurante.descripcion}
+              </p>
+            )}
+            <Olas color={acento} className="mx-auto mt-6 h-3 w-40" />
+          </div>
         </div>
       </header>
 
@@ -142,39 +183,47 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
           secciones={secciones}
           className="pt-8"
           claseTitulo="uppercase tracking-[0.25em] text-xl font-medium"
-          style={{ "--dest-bg": "#2c2b2e", "--dest-text": TEXTO } as React.CSSProperties}
+          style={{ "--dest-bg": "#122b1b", "--dest-text": TEXTO } as React.CSSProperties}
         />
         {secciones.map((seccion, i) => {
           const conFoto = seccion.platos.filter((p) => p.foto_url);
           const sinFoto = seccion.platos.filter((p) => !p.foto_url);
           return (
             <section key={seccion.id} id={idSeccion(seccion.id)} className="scroll-mt-16 pt-12">
-              {/* Placa de bronce con la profundidad: cada categoría baja 10 metros. */}
+              {/* Cada categoría es un letrero de neón; abajo, la profundidad: cada una baja 10 metros. */}
               <h2 className="mb-6 flex items-center gap-3">
-                <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${acento}99)` }} />
+                <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${acento}aa)` }} />
                 <span
-                  className="relative rounded-sm px-5 py-1.5 text-center text-[15px] font-semibold uppercase tracking-[0.22em]"
+                  className="rounded-full px-5 py-1.5 text-center text-[15px] font-semibold uppercase tracking-[0.22em]"
                   style={{
-                    color: "#1c1b1c",
-                    background: `linear-gradient(180deg, ${BRONCE_CLARO}, ${acento} 55%, ${BRONCE_OSCURO})`,
-                    boxShadow: "0 6px 14px -6px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.4)",
+                    color: "#fff1dc",
+                    border: "2px solid #ffd6a6",
+                    textShadow: brillo(acento),
+                    boxShadow: `0 0 6px ${acento}, 0 0 16px ${acento}88, inset 0 0 8px ${acento}66`,
+                    background: "rgba(5,14,8,0.55)",
                   }}
                 >
-                  <span aria-hidden className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#3b3415]/60" />
                   {seccion.nombre}
-                  <span aria-hidden className="absolute right-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#3b3415]/60" />
                 </span>
-                <span className="h-px flex-1" style={{ background: `linear-gradient(270deg, transparent, ${acento}99)` }} />
+                <span className="h-px flex-1" style={{ background: `linear-gradient(270deg, transparent, ${acento}aa)` }} />
               </h2>
-              <p aria-hidden className="-mt-4 mb-5 text-center text-[10px] tracking-[0.4em] tabular-nums" style={{ color: `${acento}aa` }}>
+              <p aria-hidden className="-mt-4 mb-5 text-center text-[10px] tracking-[0.4em] tabular-nums" style={{ color: `${acento}bb` }}>
                 − {(i + 1) * 10} m
               </p>
 
               {conFoto.length > 0 && (
-                <ul className="grid gap-x-8 gap-y-6 @2xl:grid-cols-2 @5xl:grid-cols-3 @5xl:gap-x-10 @5xl:gap-y-8">
+                <ul className="grid gap-x-6 gap-y-3 @2xl:grid-cols-2 @5xl:grid-cols-3 @5xl:gap-x-8 @5xl:gap-y-5">
                   {conFoto.map((plato) => (
-                    <li key={plato.id} className="flex items-center gap-4">
-                      <OjoDeBuey plato={plato} acento={acento} className="h-[6.5rem] w-[6.5rem]" />
+                    <li
+                      key={plato.id}
+                      data-plato={plato.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={plato.nombre}
+                      className={`flex items-center gap-4 p-2 ${tarjetaPlato}`}
+                      style={{ outlineColor: acento }}
+                    >
+                      <OjoDeBuey plato={plato} className="h-[6.5rem] w-[6.5rem]" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-3">
                           <h3 className="text-[15px] font-semibold uppercase leading-snug tracking-wide">{plato.nombre}</h3>
@@ -183,7 +232,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                           </span>
                         </div>
                         {plato.descripcion && (
-                          <p className="mt-1 line-clamp-4 text-[12.5px] leading-snug" style={{ color: SUAVE }}>
+                          <p className="mt-1 line-clamp-3 text-[12.5px] leading-snug" style={{ color: SUAVE }}>
                             {plato.descripcion}
                           </p>
                         )}
@@ -198,9 +247,20 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
               )}
 
               {sinFoto.length > 0 && (
-                <ul className={`grid gap-x-10 gap-y-4 rounded-xl px-4 py-4 @3xl:grid-cols-2 @3xl:px-6 @6xl:grid-cols-3 ${conFoto.length ? "mt-8" : ""}`} style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${acento}33` }}>
+                <ul
+                  className={`grid gap-x-8 gap-y-1 rounded-2xl px-2 py-3 @3xl:grid-cols-2 @3xl:px-4 @6xl:grid-cols-3 ${conFoto.length ? "mt-8" : ""}`}
+                  style={{ background: "rgba(5,14,8,0.55)", border: `1px solid ${acento}40`, backdropFilter: "blur(2px)" }}
+                >
                   {sinFoto.map((plato) => (
-                    <li key={plato.id}>
+                    <li
+                      key={plato.id}
+                      data-plato={plato.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={plato.nombre}
+                      className={`px-2 py-2 ${tarjetaPlato}`}
+                      style={{ outlineColor: acento }}
+                    >
                       <div className="flex items-baseline gap-3">
                         <IconoPlato plato={plato} className="h-6 w-6 self-center" />
                         <h3 className="text-[14px] font-semibold uppercase tracking-wide">{plato.nombre}</h3>
@@ -210,7 +270,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                         </span>
                       </div>
                       {plato.descripcion && (
-                        <p className="mt-0.5 text-[12.5px] leading-snug" style={{ color: SUAVE }}>
+                        <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug" style={{ color: SUAVE }}>
                           {plato.descripcion}
                         </p>
                       )}
@@ -225,7 +285,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
             </section>
           );
         })}
-        <Olas color={acento} className="mx-auto mt-14 h-3 w-56 opacity-50" />
+        <Olas color={acento} className="mx-auto mt-14 h-3 w-56 opacity-70" />
       </main>
       {pie}
     </div>

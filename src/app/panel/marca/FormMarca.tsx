@@ -114,12 +114,14 @@ export function FormMarca({
   const [sonidoHoja, setSonidoHoja] = useState<SonidoHoja>(leerAjustes(restaurante.ajustes).sonido_hoja);
   const [imagenesDefecto, setImagenesDefecto] = useState(leerAjustes(restaurante.ajustes).imagenes_defecto);
   const [redes, setRedes] = useState<Redes>(leerAjustes(restaurante.ajustes).redes);
+  const [portada, setPortada] = useState(leerAjustes(restaurante.ajustes).portada);
   const ajustesGuardados = leerAjustes(restaurante.ajustes);
   const redesLimpias = Object.fromEntries(REDES.map((r) => [r, redes[r].trim()])) as Redes;
-  const ajustesNuevos = { ...ajustesGuardados, sonido_hoja: sonidoHoja, imagenes_defecto: imagenesDefecto, redes: redesLimpias };
+  const ajustesNuevos = { ...ajustesGuardados, sonido_hoja: sonidoHoja, imagenes_defecto: imagenesDefecto, portada, redes: redesLimpias };
   const cambiaronAjustes =
     sonidoHoja !== ajustesGuardados.sonido_hoja ||
     imagenesDefecto !== ajustesGuardados.imagenes_defecto ||
+    portada !== ajustesGuardados.portada ||
     REDES.some((r) => redesLimpias[r] !== ajustesGuardados.redes[r]);
   const [grupo, setGrupo] = useState<GrupoTema>(TEMA_INFO[restaurante.tema ?? "clasico"]?.grupo ?? "sencillos");
   const [whatsapp, setWhatsapp] = useState(restaurante.whatsapp ?? "");
@@ -135,6 +137,22 @@ export function FormMarca({
   const [subiendo, setSubiendo] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const inputLogo = useRef<HTMLInputElement>(null);
+  const inputPortada = useRef<HTMLInputElement>(null);
+  const [subiendoPortada, setSubiendoPortada] = useState(false);
+
+  async function elegirPortada(e: React.ChangeEvent<HTMLInputElement>) {
+    const archivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!archivo) return;
+    setSubiendoPortada(true);
+    try {
+      setPortada(await subirFoto(supabase, restaurante.id, archivo, 1600));
+    } catch (err) {
+      avisar(mensajeError(err), "error");
+    } finally {
+      setSubiendoPortada(false);
+    }
+  }
 
   async function elegirLogo(e: React.ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0];
@@ -180,6 +198,7 @@ export function FormMarca({
                 ...(guardados ?? ajustesGuardados),
                 sonido_hoja: sonidoHoja,
                 imagenes_defecto: imagenesDefecto,
+                portada,
                 redes: redesLimpias,
               },
             }
@@ -195,6 +214,7 @@ export function FormMarca({
       return avisar(falta ? `Falta ejecutar el SQL ${sql} en Supabase para guardar el diseño.` : mensajeError(error), "error");
     }
     if (restaurante.logo_url && restaurante.logo_url !== logo) borrarFoto(supabase, restaurante.logo_url);
+    if (tieneAjustes && ajustesGuardados.portada && ajustesGuardados.portada !== portada) borrarFoto(supabase, ajustesGuardados.portada);
     avisar("Cambios guardados");
     await revalidarCarta();
     router.refresh();
@@ -362,6 +382,38 @@ export function FormMarca({
               )}
             </div>
           </div>
+          {tieneAjustes && (
+            <div>
+              <p className="etiqueta-campo">
+                Foto de portada <span className="font-normal text-suave">(opcional; la usan algunos diseños, como Escafandra)</span>
+              </p>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => inputPortada.current?.click()}
+                  className="relative flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-stone-300 bg-stone-50 text-xs text-suave hover:border-marca"
+                >
+                  {portada ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={portada} alt="Portada" className="absolute inset-0 h-full w-full object-cover" />
+                  ) : (
+                    <span>{subiendoPortada ? "Subiendo…" : "+ Portada"}</span>
+                  )}
+                </button>
+                <input ref={inputPortada} type="file" accept="image/*" className="hidden" onChange={elegirPortada} />
+                <div className="text-sm">
+                  <button type="button" onClick={() => inputPortada.current?.click()} className="block text-marca" disabled={subiendoPortada}>
+                    {subiendoPortada ? "Subiendo…" : portada ? "Cambiar portada" : "Subir portada"}
+                  </button>
+                  {portada && (
+                    <button type="button" onClick={() => setPortada("")} className="mt-1 block text-suave hover:text-red-600">
+                      Quitar portada
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
           <div>
             <label htmlFor="nombre" className="etiqueta-campo">
               Nombre

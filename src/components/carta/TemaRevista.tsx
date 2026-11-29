@@ -264,7 +264,7 @@ function Portada({
       {restaurante.descripcion && <p className="f-cormorant mt-3 text-2xl text-black/70">{restaurante.descripcion}</p>}
       {portada && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={portada.foto_url!} alt={portada.nombre} className="mx-auto mt-5 aspect-[4/3] w-full object-cover" />
+        <img src={portada.foto_url!} alt={portada.nombre} data-plato={portada.id} className="cursor-pointer mx-auto mt-5 aspect-[4/3] w-full object-cover" />
       )}
       <ol className="mx-auto mt-6 max-w-sm space-y-1 text-left">
         {indice.map((item) => (
@@ -332,7 +332,7 @@ function Contenido({
                 {i === 0 ? (
                   plato.foto_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={plato.foto_url} alt={plato.nombre} className="mb-3 aspect-[16/10] w-full object-cover" />
+                    <img src={plato.foto_url} alt={plato.nombre} data-plato={plato.id} className="cursor-pointer mb-3 aspect-[16/10] w-full object-cover" />
                   ) : (
                     <FotoRedonda plato={plato} className="float-right mb-2 ml-4 w-28 bg-[#efe4d2] text-6xl" />
                   )

@@ -3,7 +3,7 @@
 -- 129 con su foto (public/demo/inquilino/). Descripciones en español corregidas y traducidas a inglés, portugués, francés, alemán, italiano,
 -- chino y holandés (los platos de comida también traducen el nombre). Las elecciones que su carta pone en el texto ("elige tu bebida",
 -- "fruta a elección", "pesto o pomodoro", copa catedral, 35° o 40°, cocción del lomo, café o té del desayuno) van como opciones del plato.
--- Diseño "Escafandra" (grafito y bronce como su logo, fotos en ojos de buey). Incluye la ampliación de diseños de la migración 0042,
+-- Diseño "Escafandra" (muro verde con su logo en neón naranjo como en su terraza, foto de la terraza arriba, fotos en ojos de buey). Incluye la ampliación de diseños de la migración 0042,
 -- así que funciona aunque 0042 no se haya ejecutado. Reservas en línea con su horario de Instagram.
 -- Se puede ejecutar más de una vez: borra y vuelve a crear la carta de la demo (categorías y platos), sin tocar nada más.
 -- Archivo generado a partir de la carta transcrita (no editar a mano).
@@ -32,16 +32,16 @@ begin
   update public.restaurantes set
     nombre = 'Inquilino',
     descripcion = 'Experiencia gastronómica y mar en Cerro Concepción · Coctelería de autor, pastas frescas y brunch · Calle Papudo 527, Valparaíso · Pet friendly · Reserva tu mesa aquí mismo',
-    logo_url = '/demo/inquilino/logo.png',
+    logo_url = '/demo/inquilino/logo-neon.png',
     tema = 'escafandra',
-    color_primario = '#b9a548',
-    color_fondo = '#2e2d2f',
+    color_primario = '#ff9a3c',
+    color_fondo = '#10231a',
     moneda = 'CLP',
     plan = 'pro',
     whatsapp = '56991257564',
     idiomas = array['en', 'pt', 'fr', 'de', 'it', 'zh', 'nl'],
     traducciones = '{"en": {"descripcion": "Food and sea experience on Cerro Concepción · Signature cocktails, fresh pasta and brunch · Calle Papudo 527, Valparaíso · Pet friendly · Book your table right here"}, "pt": {"descripcion": "Experiência gastronômica e mar no Cerro Concepción · Coquetéis autorais, massas frescas e brunch · Calle Papudo 527, Valparaíso · Pet friendly · Reserve sua mesa aqui"}, "fr": {"descripcion": "Gastronomie et mer sur le Cerro Concepción · Cocktails signature, pâtes fraîches et brunch · Calle Papudo 527, Valparaíso · Animaux bienvenus · Réservez votre table ici"}, "de": {"descripcion": "Kulinarik und Meer auf dem Cerro Concepción · Signature-Cocktails, frische Pasta und Brunch · Calle Papudo 527, Valparaíso · Haustiere willkommen · Tisch direkt hier reservieren"}, "it": {"descripcion": "Esperienza gastronomica e mare sul Cerro Concepción · Cocktail d''autore, pasta fresca e brunch · Calle Papudo 527, Valparaíso · Pet friendly · Prenota il tuo tavolo qui"}, "zh": {"descripcion": "康塞普西翁山上的美食与海景体验 · 招牌鸡尾酒、手工意面和早午餐 · Calle Papudo 527, 瓦尔帕莱索 · 欢迎携带宠物 · 可在此直接订位"}, "nl": {"descripcion": "Gastronomie en zee op Cerro Concepción · Signature cocktails, verse pasta en brunch · Calle Papudo 527, Valparaíso · Huisdieren welkom · Reserveer hier je tafel"}}'::jsonb,
-    ajustes = ajustes || '{"pais": "CL", "zona_horaria": "America/Santiago", "imagenes_defecto": true, "redes": {"instagram": "https://www.instagram.com/inquilino_valparaiso/"}, "estaciones": ["Cocina", "Barra"], "modulos": {"reservas": true}, "reservas": {"online": true, "tolerancia": 15, "mostrar_tolerancia": true, "recordatorio": true, "horas_antes": 3, "ninos": true, "correo": "opcional", "turnos": [{"nombre": "Brunch y almuerzo", "desde": "10:30", "hasta": "15:30", "cada": 30, "dias": [], "cupo": 0}, {"nombre": "Tarde", "desde": "16:00", "hasta": "17:00", "cada": 30, "dias": [1, 2, 3, 4], "cupo": 0}, {"nombre": "Tarde", "desde": "16:00", "hasta": "18:00", "cada": 30, "dias": [0], "cupo": 0}, {"nombre": "Cena", "desde": "16:00", "hasta": "21:00", "cada": 30, "dias": [5, 6], "cupo": 0}]}}'::jsonb
+    ajustes = ajustes || '{"pais": "CL", "zona_horaria": "America/Santiago", "imagenes_defecto": true, "portada": "/demo/inquilino/terraza.webp", "redes": {"instagram": "https://www.instagram.com/inquilino_valparaiso/"}, "estaciones": ["Cocina", "Barra"], "modulos": {"reservas": true}, "reservas": {"online": true, "tolerancia": 15, "mostrar_tolerancia": true, "recordatorio": true, "horas_antes": 3, "ninos": true, "correo": "opcional", "turnos": [{"nombre": "Brunch y almuerzo", "desde": "10:30", "hasta": "15:30", "cada": 30, "dias": [], "cupo": 0}, {"nombre": "Tarde", "desde": "16:00", "hasta": "17:00", "cada": 30, "dias": [1, 2, 3, 4], "cupo": 0}, {"nombre": "Tarde", "desde": "16:00", "hasta": "18:00", "cada": 30, "dias": [0], "cupo": 0}, {"nombre": "Cena", "desde": "16:00", "hasta": "21:00", "cada": 30, "dias": [5, 6], "cupo": 0}]}}'::jsonb
   where id = rid;
 
   delete from public.platos where restaurante_id = rid;

@@ -393,3 +393,33 @@ body {
     animation: none;
   }
 }
+
+/* Detalle del plato en la carta: sube desde abajo. */
+@keyframes detalle-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.animar-detalle {
+  animation: detalle-entrada 0.22s ease-out;
+}
+
+/* Letrero de neón del diseño Escafandra: se enciende con un parpadeo al abrir la carta. */
+@keyframes neon-encender {
+  0%, 12%, 20%, 26% { opacity: 0.25; }
+  10%, 16%, 24%, 100% { opacity: 1; }
+}
+@keyframes neon-zumbido {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.93; }
+}
+.neon-letrero {
+  animation: neon-encender 1.4s linear 0.2s both, neon-zumbido 3.5s ease-in-out 1.8s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animar-detalle,
+  .neon-letrero {
+    animation: none;
+  }
+}

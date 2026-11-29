@@ -231,9 +231,9 @@ export const TEMA_INFO: Record<Tema, { nombre: string; descripcion: string; acen
   },
   escafandra: {
     nombre: "Escafandra",
-    descripcion: "Grafito y bronce, fotos en ojos de buey, para cocina de mar y coctelería",
-    acento: "#b9a548",
-    fondo: "#2e2d2f",
+    descripcion: "Muro verde con letrero de neón, foto de portada y fotos en ojos de buey de bronce",
+    acento: "#ff9a3c",
+    fondo: "#10231a",
     grupo: "elegantes",
   },
 };
@@ -294,7 +294,8 @@ export function Foto({ plato, className }: { plato: Plato; className: string }) 
     return (
       <span
         aria-hidden
-        className={`flex items-center justify-center ${className}`}
+        data-plato={plato.id}
+        className={`flex cursor-pointer items-center justify-center ${className}`}
         style={{ background: "color-mix(in srgb, currentColor 8%, transparent)" }}
       >
         <SinFoto plato={plato} />
@@ -302,7 +303,7 @@ export function Foto({ plato, className }: { plato: Plato; className: string }) 
     );
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={plato.foto_url} alt={plato.nombre} loading="lazy" decoding="async" className={className} />;
+  return <img src={plato.foto_url} alt={plato.nombre} loading="lazy" decoding="async" data-plato={plato.id} className={`cursor-pointer ${className}`} />;
 }
 
 // Emoji de reserva para los diseños de platos redondos cuando el plato no tiene foto.
@@ -506,13 +507,14 @@ export function FotoRedonda({ plato, className, style }: { plato: Plato; classNa
         alt={plato.nombre}
         loading="lazy"
         decoding="async"
-        className={`aspect-square rounded-full object-cover ${className}`}
+        data-plato={plato.id}
+        className={`aspect-square cursor-pointer rounded-full object-cover ${className}`}
         style={style}
       />
     );
   }
   return (
-    <span aria-hidden className={`flex aspect-square items-center justify-center rounded-full ${className}`} style={style}>
+    <span aria-hidden data-plato={plato.id} className={`flex aspect-square cursor-pointer items-center justify-center rounded-full ${className}`} style={style}>
       <SinFoto plato={plato} />
     </span>
   );
