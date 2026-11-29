@@ -39,6 +39,7 @@ import { TemaLibreta } from "./TemaLibreta";
 import { TemaMuro } from "./TemaMuro";
 import { TemaPorteno } from "./TemaPorteno";
 import { TemaPintor } from "./TemaPintor";
+import { TemaEscafandra } from "./TemaEscafandra";
 import { useCartaViva } from "./useCartaViva";
 
 const TEMAS: Record<Tema, (props: PropsTema) => React.ReactNode> = {
@@ -72,6 +73,7 @@ const TEMAS: Record<Tema, (props: PropsTema) => React.ReactNode> = {
   muro: TemaMuro,
   porteno: TemaPorteno,
   pintor: TemaPintor,
+  escafandra: TemaEscafandra,
 };
 
 type Props = {

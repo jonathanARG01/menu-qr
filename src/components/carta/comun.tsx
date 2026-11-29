@@ -229,6 +229,13 @@ export const TEMA_INFO: Record<Tema, { nombre: string; descripcion: string; acen
     fondo: "#f3ead9",
     grupo: "cafeterias",
   },
+  escafandra: {
+    nombre: "Escafandra",
+    descripcion: "Grafito y bronce, fotos en ojos de buey, para cocina de mar y coctelería",
+    acento: "#b9a548",
+    fondo: "#2e2d2f",
+    grupo: "elegantes",
+  },
 };
 
 export const ICONOS: Record<string, string> = {

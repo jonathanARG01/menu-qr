@@ -34,6 +34,7 @@ export const TEMAS = [
   "muro",
   "porteno",
   "pintor",
+  "escafandra",
 ] as const;
 export type Tema = (typeof TEMAS)[number];
 
