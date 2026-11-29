@@ -9,11 +9,14 @@ export function NavCategorias({
   categorias,
   claseChip = "",
   claseAncho = "max-w-2xl",
+  conIconos = false,
 }: {
-  categorias: { id: string; nombre: string }[];
+  categorias: { id: string; nombre: string; ilustracion?: string | null }[];
   claseChip?: string;
   // Ancho de la barra, para los diseños que usan más pantalla en computador.
   claseAncho?: string;
+  // Muestra el ícono de cada categoría antes del nombre.
+  conIconos?: boolean;
 }) {
   const [activa, setActiva] = useState(categorias[0]?.id);
   const barra = useRef<HTMLDivElement>(null);
@@ -64,13 +67,17 @@ export function NavCategorias({
                 document.getElementById(idSeccion(c.id))?.scrollIntoView({ behavior: "smooth", block: "start" });
                 setActiva(c.id);
               }}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition ${claseChip}`}
+              className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${conIconos && c.ilustracion ? "pl-2" : ""} ${claseChip}`}
               style={
                 esActiva
                   ? { background: "var(--chip-activo-bg)", color: "var(--chip-activo-text)" }
                   : { background: "var(--chip-bg)", color: "var(--chip-text)" }
               }
             >
+              {conIconos && c.ilustracion && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={c.ilustracion} alt="" aria-hidden className="h-6 w-6 shrink-0 object-contain" />
+              )}
               {c.nombre}
             </a>
           );

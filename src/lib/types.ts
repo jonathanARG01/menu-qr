@@ -172,4 +172,5 @@ export type Sucursal = {
   activa: boolean;
 };
 
-export type Seccion = Categoria & { platos: Plato[] };
+// ilustracion: ícono de la categoría según su nombre (lo calcula la carta antes de traducir).
+export type Seccion = Categoria & { platos: Plato[]; ilustracion?: string | null };

@@ -6,6 +6,7 @@ import { traducir } from "@/lib/i18n";
 import type { Promo, Restaurante, Seccion, Sucursal, Tema } from "@/lib/types";
 import { horaPromo } from "@/lib/promos";
 import type { PropsTema } from "./comun";
+import { iconoCategoria } from "./comun";
 import { ProveedorCarta, useCarta } from "./contexto";
 import { PieCarta } from "./PieCarta";
 import { RedesCarta } from "./RedesCarta";
@@ -111,6 +112,7 @@ function CartaTraducida({ restaurante, secciones, vistaPrevia, tema, promos = []
       restaurante: traducir(restaurante, idioma, ["descripcion"]),
       secciones: secciones.map((s) => ({
         ...traducir(s, idioma, ["nombre"]),
+        ilustracion: iconoCategoria(s.nombre),
         platos: s.platos.map((p) => traducir(p, idioma, ["nombre", "descripcion"])),
       })),
     }),
