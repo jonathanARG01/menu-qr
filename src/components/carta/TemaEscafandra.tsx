@@ -115,7 +115,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
         <Burbujas color={acento} />
         <SelectorIdioma className="absolute right-4 top-4 z-10" style={{ background: "rgba(255,255,255,0.08)", color: TEXTO }} />
         <div className="relative">
-          <Logo restaurante={restaurante} className="mx-auto h-36 w-36 rounded-full object-cover @md:h-44 @md:w-44" />
+          <Logo restaurante={restaurante} className="mx-auto h-36 w-36 rounded-full object-cover @md:h-44 @md:w-44 @5xl:h-52 @5xl:w-52" />
           {!restaurante.logo_url && (
             <h1 className="text-4xl font-normal uppercase tracking-[0.3em]" style={{ color: acento }}>
               {restaurante.nombre}
@@ -133,9 +133,9 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
         </div>
       </header>
 
-      {secciones.length > 0 && <NavCategorias categorias={secciones} claseChip="uppercase tracking-[0.12em] text-[12px]" />}
+      {secciones.length > 0 && <NavCategorias categorias={secciones} claseChip="uppercase tracking-[0.12em] text-[12px]" claseAncho="max-w-6xl" />}
 
-      <main className="mx-auto max-w-3xl px-5">
+      <main className="mx-auto max-w-6xl px-5 @5xl:px-8">
         {secciones.length === 0 && <CartaVacia />}
         <Destacados
           restaurante={restaurante}
@@ -171,7 +171,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
               </p>
 
               {conFoto.length > 0 && (
-                <ul className="grid gap-x-8 gap-y-6 @md:grid-cols-2">
+                <ul className="grid gap-x-8 gap-y-6 @2xl:grid-cols-2 @5xl:grid-cols-3 @5xl:gap-x-10 @5xl:gap-y-8">
                   {conFoto.map((plato) => (
                     <li key={plato.id} className="flex items-center gap-4">
                       <OjoDeBuey plato={plato} acento={acento} className="h-[6.5rem] w-[6.5rem]" />
@@ -198,7 +198,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
               )}
 
               {sinFoto.length > 0 && (
-                <ul className={`space-y-4 rounded-xl px-4 py-4 ${conFoto.length ? "mt-8" : ""}`} style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${acento}33` }}>
+                <ul className={`grid gap-x-10 gap-y-4 rounded-xl px-4 py-4 @3xl:grid-cols-2 @3xl:px-6 @6xl:grid-cols-3 ${conFoto.length ? "mt-8" : ""}`} style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${acento}33` }}>
                   {sinFoto.map((plato) => (
                     <li key={plato.id}>
                       <div className="flex items-baseline gap-3">

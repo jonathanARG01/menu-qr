@@ -8,9 +8,12 @@ import { idSeccion } from "./comun";
 export function NavCategorias({
   categorias,
   claseChip = "",
+  claseAncho = "max-w-2xl",
 }: {
   categorias: { id: string; nombre: string }[];
   claseChip?: string;
+  // Ancho de la barra, para los diseños que usan más pantalla en computador.
+  claseAncho?: string;
 }) {
   const [activa, setActiva] = useState(categorias[0]?.id);
   const barra = useRef<HTMLDivElement>(null);
@@ -48,7 +51,7 @@ export function NavCategorias({
 
   return (
     <nav className="sticky top-0 z-10 backdrop-blur" style={{ background: "var(--nav-bg)" }}>
-      <div ref={barra} className="mx-auto flex max-w-2xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
+      <div ref={barra} className={`mx-auto flex ${claseAncho} gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]`}>
         {categorias.map((c) => {
           const esActiva = c.id === activa;
           return (
