@@ -9,7 +9,7 @@ import { Etiquetas, SinFoto, precio } from "./comun";
 import { useCarta } from "./contexto";
 
 // Variables de color del diseño que se copian al detalle, que se muestra fuera del diseño.
-const VARIABLES = ["--acento", "--sobre-acento", "--pie-bg", "--pie-text"];
+export const VARIABLES = ["--acento", "--sobre-acento", "--pie-bg", "--pie-text"];
 
 type Abierto = { id: string; estilo: React.CSSProperties };
 

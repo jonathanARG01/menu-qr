@@ -8,6 +8,7 @@ import { horaPromo } from "@/lib/promos";
 import type { PropsTema } from "./comun";
 import { iconoCategoria } from "./comun";
 import { ProveedorCarta, useCarta } from "./contexto";
+import { ContactoCarta } from "./ContactoCarta";
 import { PieCarta } from "./PieCarta";
 import { RedesCarta } from "./RedesCarta";
 import { TemaBistro } from "./TemaBistro";
@@ -131,6 +132,7 @@ function CartaTraducida({ restaurante, secciones, vistaPrevia, tema, promos = []
         vistaPrevia={vistaPrevia}
         pie={
           <>
+            <ContactoCarta restaurante={restaurante} />
             <RedesCarta />
             {!vistaPrevia && <PieCarta restaurante={restaurante} />}
           </>

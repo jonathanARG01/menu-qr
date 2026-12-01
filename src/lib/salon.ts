@@ -155,6 +155,8 @@ export type Ajustes = {
   imagenes_defecto: boolean;
   // Foto de portada arriba de la carta (la terraza, la fachada…), en los diseños que la usan.
   portada: string;
+  // Datos de contacto que se muestran al final de la carta (si hay sucursales, cada una usa los suyos).
+  contacto: Contacto;
   // Redes sociales y sitio web que se muestran al final de la carta (ver lib/redes.ts).
   redes: Redes;
   // Miniatura del plato en las comandas de cocina y en los avisos del salón.
@@ -172,6 +174,9 @@ export type Ajustes = {
   // Nombre del local principal (el que no es sucursal) en los selectores del panel. Vacío: el del restaurante.
   nombre_principal: string;
 };
+
+export type Contacto = { direccion: string; horario: string; telefono: string; correo: string };
+export const CONTACTO_BASE: Contacto = { direccion: "", horario: "", telefono: "", correo: "" };
 
 export type AjustesTicket = {
   logo: boolean;
@@ -258,6 +263,7 @@ export const AJUSTES_BASE: Ajustes = {
   cobro_online: { activo: false },
   imagenes_defecto: false,
   portada: "",
+  contacto: CONTACTO_BASE,
   redes: REDES_VACIAS,
   miniaturas: true,
   avatares: true,
@@ -292,6 +298,12 @@ export function leerAjustes(guardado?: Partial<Ajustes> | null): Ajustes {
     alertas: { ...AJUSTES_BASE.alertas, ...(g.alertas ?? {}) },
     imagenes_defecto: g.imagenes_defecto === true,
     portada: typeof g.portada === "string" ? g.portada.trim().slice(0, 500) : "",
+    contacto: {
+      direccion: typeof g.contacto?.direccion === "string" ? g.contacto.direccion.trim().slice(0, 200) : "",
+      horario: typeof g.contacto?.horario === "string" ? g.contacto.horario.trim().slice(0, 300) : "",
+      telefono: typeof g.contacto?.telefono === "string" ? g.contacto.telefono.trim().slice(0, 40) : "",
+      correo: typeof g.contacto?.correo === "string" ? g.contacto.correo.trim().slice(0, 120) : "",
+    },
     redes: leerRedes(g.redes),
     miniaturas: g.miniaturas !== false,
     avatares: g.avatares !== false,

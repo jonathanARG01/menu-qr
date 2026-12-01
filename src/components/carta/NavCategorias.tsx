@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Plato } from "@/lib/types";
+import { BuscadorCarta } from "./BuscadorCarta";
 import { idSeccion } from "./comun";
 
 // Barra de categorías fija arriba. Los colores salen de variables CSS que define cada diseño:
@@ -11,7 +13,8 @@ export function NavCategorias({
   claseAncho = "max-w-2xl",
   conIconos = false,
 }: {
-  categorias: { id: string; nombre: string; ilustracion?: string | null }[];
+  // Con sus platos, la barra suma una lupa para buscarlos.
+  categorias: { id: string; nombre: string; ilustracion?: string | null; platos?: Plato[] }[];
   claseChip?: string;
   // Ancho de la barra, para los diseños que usan más pantalla en computador.
   claseAncho?: string;
@@ -54,34 +57,42 @@ export function NavCategorias({
 
   return (
     <nav className="sticky top-0 z-20 backdrop-blur" style={{ background: "var(--nav-bg)" }}>
-      <div ref={barra} className={`mx-auto flex ${claseAncho} gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]`}>
-        {categorias.map((c) => {
-          const esActiva = c.id === activa;
-          return (
-            <a
-              key={c.id}
-              data-id={c.id}
-              href={`#${idSeccion(c.id)}`}
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById(idSeccion(c.id))?.scrollIntoView({ behavior: "smooth", block: "start" });
-                setActiva(c.id);
-              }}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300 ${conIconos && c.ilustracion ? "pl-2" : ""} ${claseChip}`}
-              style={
-                esActiva
-                  ? { background: "var(--chip-activo-bg)", color: "var(--chip-activo-text)" }
-                  : { background: "var(--chip-bg)", color: "var(--chip-text)" }
-              }
-            >
-              {conIconos && c.ilustracion && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.ilustracion} alt="" aria-hidden className={`h-6 w-6 shrink-0 object-contain transition-transform duration-300 ${esActiva ? "-rotate-6 scale-125" : ""}`} />
-              )}
-              {c.nombre}
-            </a>
-          );
-        })}
+      <div className={`mx-auto flex ${claseAncho} items-center gap-2 py-3 pl-4`}>
+        <BuscadorCarta categorias={categorias} />
+        <div ref={barra} className="flex min-w-0 flex-1 gap-2 overflow-x-auto pr-4 [scrollbar-width:none]">
+          {categorias.map((c) => {
+            const esActiva = c.id === activa;
+            return (
+              <a
+                key={c.id}
+                data-id={c.id}
+                href={`#${idSeccion(c.id)}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById(idSeccion(c.id))?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  setActiva(c.id);
+                }}
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300 ${conIconos && c.ilustracion ? "pl-2" : ""} ${claseChip}`}
+                style={
+                  esActiva
+                    ? { background: "var(--chip-activo-bg)", color: "var(--chip-activo-text)" }
+                    : { background: "var(--chip-bg)", color: "var(--chip-text)" }
+                }
+              >
+                {conIconos && c.ilustracion && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={c.ilustracion}
+                    alt=""
+                    aria-hidden
+                    className={`h-6 w-6 shrink-0 object-contain transition-transform duration-300 ${esActiva ? "-rotate-6 scale-125" : ""}`}
+                  />
+                )}
+                {c.nombre}
+              </a>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );
