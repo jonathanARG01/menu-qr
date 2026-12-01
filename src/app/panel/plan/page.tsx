@@ -2,9 +2,11 @@ import Link from "next/link";
 import { requerirRestaurante } from "@/lib/panel";
 import { SECCIONES, type Modulo, type Seccion } from "@/lib/salon";
 import { Icono } from "@/components/Icono";
-import { PLANES } from "@/components/inicio/datos";
+import { PERIODOS, PLANES } from "@/components/inicio/datos";
 import {
   NOMBRE_PLAN,
+  PAGA_CADA,
+  cicloDe,
   PLAN_DE_PRUEBA,
   PLAN_PEDIDOS_WHATSAPP,
   enlaceContratar,
@@ -16,6 +18,9 @@ import {
 import { formatoPrecio } from "@/lib/utils";
 import { EnlaceAvisado } from "@/components/EnlaceAvisado";
 import { NOMBRE_SELLOS, PRECIO_SELLOS, sellosContratado } from "@/lib/sellos/tipos";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { FLOW_MODO, flowConfigurado, periodoDisponible, precioPeriodo, sincronizar, type FilaSuscripcion } from "@/lib/flow";
+import { CancelarTarjeta, ContratarTarjeta } from "./PagoTarjeta";
 
 export const metadata = { title: "Tu plan · Platovi" };
 export const dynamic = "force-dynamic";
@@ -44,9 +49,56 @@ function pedido(s?: string, m?: string): { nombre: string; plan: PlanPago } | nu
 
 const fecha = (d: Date | string) => new Date(d).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
 
-export default async function PaginaPlan({ searchParams }: { searchParams: Promise<{ s?: string; m?: string }> }) {
-  const { restaurante, supabase } = await requerirRestaurante();
-  const { s, m } = await searchParams;
+// Mensajes al volver de Flow (?flow=...).
+const AVISO_FLOW: Record<string, { ok: boolean; texto: string }> = {
+  ok: { ok: true, texto: "¡Listo! Tu tarjeta quedó registrada y el pago automático está activo." },
+  "tarjeta-rechazada": { ok: false, texto: "Flow no pudo registrar tu tarjeta. Prueba de nuevo o con otra tarjeta." },
+  "ya-suscrito": {
+    ok: false,
+    texto: "Ya pagas con tarjeta. Para cambiar de plan escríbenos y lo hacemos sin cobrarte dos veces.",
+  },
+  "sin-configurar": { ok: false, texto: "El pago con tarjeta todavía no está disponible. Escríbenos y te ayudamos." },
+  "sin-correo": { ok: false, texto: "Tu cuenta no tiene correo, y Flow lo necesita para registrarte." },
+  permiso: { ok: false, texto: "Solo el administrador del restaurante puede contratar el plan." },
+  error: { ok: false, texto: "No se pudo completar el pago con tarjeta. Prueba de nuevo en unos minutos." },
+};
+
+const ESTADO_SUSCRIPCION: Record<string, string> = {
+  pendiente: "Esperando el primer cobro",
+  activa: "Al día",
+  morosa: "Cobro pendiente: Flow lo reintentará",
+  cancelada: "Cancelado",
+};
+
+export default async function PaginaPlan({ searchParams }: { searchParams: Promise<{ s?: string; m?: string; flow?: string }> }) {
+  const { restaurante, supabase, admin: esAdmin, esSuperadmin } = await requerirRestaurante();
+  const { s, m, flow } = await searchParams;
+  const avisoFlow = flow ? AVISO_FLOW[flow] : undefined;
+
+  // Pago con tarjeta (Flow): se lee lo que dice Flow cada vez que se abre esta página.
+  const { data: filaFlow } = await supabase
+    .from("flow_suscripciones")
+    .select("*")
+    .eq("restaurante_id", restaurante.id)
+    .maybeSingle()
+    .then(
+      (r) => r,
+      () => ({ data: null }),
+    );
+  let suscripcion = (filaFlow as FilaSuscripcion | null) ?? null;
+  if (suscripcion?.subscription_id && suscripcion.modo === FLOW_MODO && flowConfigurado()) {
+    const db = createAdminClient();
+    if (db) suscripcion = await sincronizar(db, suscripcion).catch(() => suscripcion);
+  }
+  const conTarjeta = !!suscripcion?.subscription_id && suscripcion.modo === FLOW_MODO && suscripcion.estado !== "cancelada";
+  const precios = PLANES.flatMap((p) =>
+    PERIODOS.filter((c) => periodoDisponible(p.id, c.id)).map((c) => ({
+      plan: p.id,
+      nombre: p.nombre,
+      ciclo: c.id,
+      ...precioPeriodo(p.id, c.id),
+    })),
+  );
   const quiere = pedido(s, m);
   // Abrió algo que su plan no tiene: queda en la campanita de /admin (buen momento para ofrecerle el plan).
   if (quiere && quiere.plan !== restaurante.plan) {
@@ -109,6 +161,61 @@ export default async function PaginaPlan({ searchParams }: { searchParams: Promi
           )}
         </div>
       </section>
+
+      {avisoFlow && (
+        <p
+          className={`rounded-2xl p-4 text-sm ${avisoFlow.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}
+          role="status"
+        >
+          {avisoFlow.texto}
+        </p>
+      )}
+
+      {conTarjeta && suscripcion && (
+        <section className="tarjeta flex flex-wrap items-start gap-4 p-5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800">
+            <Icono nombre="caja" className="h-6 w-6" />
+          </span>
+          <div className="min-w-0 flex-1 basis-60 space-y-1">
+            <p className="text-xs uppercase tracking-wide text-suave">Pago automático con tarjeta</p>
+            <p className="text-lg font-semibold">
+              Plan {NOMBRE_PLAN[suscripcion.plan]}, {cicloDe(suscripcion.ciclo).nombre.toLowerCase()}
+            </p>
+            <p className="text-sm text-suave">
+              {ESTADO_SUSCRIPCION[suscripcion.estado] ?? suscripcion.estado}
+              {suscripcion.tarjeta ? ` · ${suscripcion.tarjeta}` : ""} ·{" "}
+              {formatoPrecio(precioPeriodo(suscripcion.plan, suscripcion.ciclo).total, "CLP")} IVA incluido{" "}
+              {PAGA_CADA[suscripcion.ciclo]}
+            </p>
+            {suscripcion.pagado_hasta && (
+              <p className="text-sm text-suave">Pagado hasta el {fecha(`${suscripcion.pagado_hasta}T12:00:00`)}.</p>
+            )}
+            {suscripcion.cancela_al_fin ? (
+              <p className="text-sm text-amber-800">Cancelaste el pago automático: no se te cobrará más.</p>
+            ) : (
+              (suscripcion.proximo_cobro || suscripcion.inicio) && (
+                <p className="text-sm text-suave">
+                  Próximo cobro: {fecha(`${suscripcion.proximo_cobro ?? suscripcion.inicio}T12:00:00`)}.
+                </p>
+              )
+            )}
+          </div>
+          {esAdmin && !suscripcion.cancela_al_fin && <CancelarTarjeta />}
+        </section>
+      )}
+
+      {/* En modo de prueba de Flow solo lo ves tú (superadmin), para que ningún cliente pague con tarjetas de prueba. */}
+      {esAdmin &&
+        flowConfigurado() &&
+        (FLOW_MODO === "produccion" || esSuperadmin) &&
+        (!conTarjeta || suscripcion?.cancela_al_fin) && (
+          <ContratarTarjeta
+            precios={precios}
+            periodos={PERIODOS.map((p) => ({ id: p.id, nombre: p.nombre, descuento: p.descuento }))}
+            planActual={restaurante.plan}
+            sandbox={FLOW_MODO === "sandbox"}
+          />
+        )}
 
       <section className="grid gap-4 md:grid-cols-3">
         {PLANES.map((p) => {

@@ -7,6 +7,7 @@ import { TEXTOS, type Idioma } from "@/lib/i18n";
 import { leerAjustes, type Ajustes } from "@/lib/salon";
 import { formatoHora, paisDe } from "@/lib/region";
 import { procesarPruebas } from "@/lib/avisosPrueba";
+import { sincronizarTodas } from "@/lib/flow";
 
 export const runtime = "nodejs";
 
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
 }
 
 // Envío diario (Vercel Cron, ver vercel.json): recuerda las reservas del día aunque nadie tenga el panel abierto, y
-// procesa las pruebas de 14 días (avisos y pausa al vencer, ver lib/avisosPrueba.ts).
+// revisa los cobros con Flow (lib/flow.ts) y procesa las pruebas de 14 días (avisos y pausa al vencer, ver lib/avisosPrueba.ts).
 // Requiere CRON_SECRET y SUPABASE_SERVICE_ROLE_KEY en Vercel; los avisos al celular, además, las claves VAPID.
 export async function GET(request: Request) {
   const secreto = process.env.CRON_SECRET;
@@ -118,7 +119,9 @@ export async function GET(request: Request) {
   const admin = createAdminClient();
   if (!admin) return NextResponse.json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY" }, { status: 501 });
   const sitio = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || new URL(request.url).origin;
+  // Primero los cobros con Flow: lo que ya se pagó no se pausa, y lo impago se pausa pasada la gracia.
+  const flow = await sincronizarTodas(admin).catch((e) => ({ error: String(e) }));
   const pruebas = await procesarPruebas(admin, sitio);
   const reservas = PUBLICA && PRIVADA ? await recordar(admin, null, 14) : { enviados: 0, motivo: "sin claves VAPID" };
-  return NextResponse.json({ reservas, pruebas });
+  return NextResponse.json({ reservas, pruebas, flow });
 }
