@@ -39,6 +39,9 @@ export function useSucursal(sucursales: Sucursal[]) {
   return [sucursal, setSucursal] as const;
 }
 
+// Diseños cuyo logo está pensado para ir sobre fondo oscuro (por ejemplo, un letrero de neón).
+const LOGO_SOBRE_OSCURO = new Set(["escafandra"]);
+
 export function Marco({ restaurante, titulo, children }: { restaurante: Restaurante; titulo: string; children: ReactNode }) {
   const color = restaurante.color_primario || "#1c1917";
   return (
@@ -47,12 +50,15 @@ export function Marco({ restaurante, titulo, children }: { restaurante: Restaura
       style={{ ["--acento" as string]: color, ["--sobre-acento" as string]: textoSobre(color) }}
     >
       <div className="mx-auto max-w-md">
-        <a href={`/${restaurante.slug}`} className="mb-6 flex items-center gap-3">
+        {/* El logo va grande, centrado y entero (sin recortarlo en un círculo): muchos logos llevan el nombre escrito. */}
+        <a href={`/${restaurante.slug}`} className="mb-6 flex flex-col items-center gap-2 text-center">
           {restaurante.logo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={restaurante.logo_url} alt="" className="h-12 w-12 rounded-full bg-white object-cover shadow" />
+            <span className={LOGO_SOBRE_OSCURO.has(restaurante.tema ?? "") ? "rounded-3xl bg-[#0a170f] px-6 py-3 shadow-lg" : ""}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={restaurante.logo_url} alt="" className="h-28 w-auto max-w-[240px] object-contain" />
+            </span>
           )}
-          <span className="text-lg font-bold">{restaurante.nombre}</span>
+          <span className={restaurante.logo_url ? "text-sm font-semibold text-stone-600" : "text-xl font-bold"}>{restaurante.nombre}</span>
         </a>
         <div className="rounded-3xl bg-white p-6 shadow-xl ring-1 ring-black/5">
           <h1 className="mb-4 text-2xl font-bold">{titulo}</h1>
