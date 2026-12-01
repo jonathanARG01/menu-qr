@@ -12,6 +12,7 @@ export function Destacados({
   className = "",
   claseTitulo = "text-2xl font-bold",
   claseNombre = "font-semibold",
+  claseFila = "",
   style,
 }: {
   restaurante: Restaurante;
@@ -19,6 +20,8 @@ export function Destacados({
   className?: string;
   claseTitulo?: string;
   claseNombre?: string;
+  // Clases extra para la fila deslizable (por ejemplo, relleno lateral cuando la fila llega al borde de la pantalla).
+  claseFila?: string;
   // Variables de color propias para este bloque (--dest-bg, --dest-text, --dest-precio).
   style?: React.CSSProperties;
 }) {
@@ -31,12 +34,12 @@ export function Destacados({
       <h2 className={`mb-3 flex items-center gap-2 ${claseTitulo}`}>
         <span style={{ color: "var(--acento)" }}>★</span> {t("destacados")}
       </h2>
-      <Carrusel className="pb-2">
+      <Carrusel className={`pb-2 ${claseFila}`}>
         {platos.map((plato) => (
           <article
             key={plato.id}
             data-plato={plato.id}
-            className="flex w-60 shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl shadow-lg"
+            className="flex w-[min(15rem,72vw)] shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl shadow-lg"
             style={{ background: "var(--dest-bg, rgba(255,255,255,0.08))", color: "var(--dest-text, inherit)" }}
           >
             {plato.foto_url ? (

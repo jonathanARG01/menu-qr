@@ -250,8 +250,9 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
         <Destacados
           restaurante={restaurante}
           secciones={secciones}
-          className="pt-8"
-          claseTitulo="uppercase tracking-[0.25em] text-xl font-medium"
+          className="-mx-5 pt-8 @5xl:-mx-8"
+          claseTitulo="px-5 uppercase tracking-[0.2em] text-xl font-medium @5xl:px-8"
+          claseFila="px-5 scroll-px-5 @5xl:px-8 @5xl:scroll-px-8"
           style={{ "--dest-bg": "#122b1b", "--dest-text": TEXTO } as React.CSSProperties}
         />
         {secciones.map((seccion, i) => {
@@ -263,7 +264,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
               <h2 data-revelar className="mb-6 flex items-center gap-3">
                 <span className="h-px flex-1" style={{ background: `linear-gradient(90deg, transparent, ${acento}aa)` }} />
                 <span
-                  className="letrero rounded-full px-5 py-1.5 text-center text-[15px] font-semibold uppercase tracking-[0.22em]"
+                  className="letrero max-w-[85%] rounded-full px-4 py-1.5 text-center text-[14px] font-semibold uppercase tracking-[0.16em] [overflow-wrap:anywhere] @md:px-5 @md:text-[15px] @md:tracking-[0.22em]"
                   style={{
                     color: "#fff1dc",
                     border: "2px solid #ffd6a6",
@@ -276,8 +277,8 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                 </span>
                 <span className="h-px flex-1" style={{ background: `linear-gradient(270deg, transparent, ${acento}aa)` }} />
               </h2>
-              <p aria-hidden className="-mt-4 mb-5 text-center text-[10px] tracking-[0.4em] tabular-nums" style={{ color: `${acento}bb` }}>
-                − {(i + 1) * 10} m
+              <p aria-hidden className="-mt-4 mb-5 whitespace-nowrap text-center text-[10px] tracking-[0.15em] tabular-nums" style={{ color: `${acento}bb` }}>
+                {`−${(i + 1) * 10}\u00a0m`}
               </p>
 
               {conFoto.length > 0 && (
@@ -291,12 +292,12 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                       role="button"
                       tabIndex={0}
                       aria-label={plato.nombre}
-                      className={`flex min-w-0 items-center gap-4 p-2 ${tarjetaPlato}`}
+                      className={`flex min-w-0 items-center gap-3 p-1.5 @md:gap-4 @md:p-2 ${tarjetaPlato}`}
                     >
-                      <OjoDeBuey plato={plato} className="h-32 w-32 @md:h-40 @md:w-40 @5xl:h-44 @5xl:w-44" />
+                      <OjoDeBuey plato={plato} className="h-28 w-28 shrink-0 @sm:h-32 @sm:w-32 @md:h-40 @md:w-40 @5xl:h-44 @5xl:w-44" />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-3">
-                          <h3 className="text-base font-semibold uppercase leading-snug tracking-wide @5xl:text-lg">{plato.nombre}</h3>
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                          <h3 className="min-w-0 text-[15px] font-semibold uppercase leading-snug tracking-wide [overflow-wrap:anywhere] @md:text-base @5xl:text-lg">{plato.nombre}</h3>
                           <span className="shrink-0 text-base font-semibold tabular-nums @5xl:text-lg" style={{ color: acento }}>
                             {precio(plato, restaurante)}
                           </span>
@@ -306,7 +307,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                             {plato.descripcion}
                           </p>
                         )}
-                        <div className="mt-1.5 flex items-center justify-between gap-3">
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                           <Etiquetas plato={plato} className="opacity-80" />
                           <Agregar plato={plato} className="ml-auto" />
                         </div>
@@ -334,9 +335,9 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                     >
                       <div className="flex items-baseline gap-3">
                         <IconoPlato plato={plato} className="h-6 w-6 self-center" />
-                        <h3 className="text-[14px] font-semibold uppercase tracking-wide">{plato.nombre}</h3>
+                        <h3 className="min-w-0 text-[14px] font-semibold uppercase tracking-wide [overflow-wrap:anywhere]">{plato.nombre}</h3>
                         <span className="mb-1 flex-1 border-b border-dotted" style={{ borderColor: `${acento}66` }} />
-                        <span className="font-semibold tabular-nums" style={{ color: acento }}>
+                        <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums" style={{ color: acento }}>
                           {precio(plato, restaurante)}
                         </span>
                       </div>
@@ -345,7 +346,7 @@ export function TemaEscafandra({ restaurante, secciones, vistaPrevia, pie }: Pro
                           {plato.descripcion}
                         </p>
                       )}
-                      <div className="mt-1 flex items-center justify-between gap-3">
+                      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                         <Etiquetas plato={plato} className="opacity-80" />
                         <Agregar plato={plato} className="ml-auto" />
                       </div>

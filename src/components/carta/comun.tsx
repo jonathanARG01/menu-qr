@@ -279,7 +279,7 @@ export function Etiquetas({ plato, className = "" }: { plato: Plato; className?:
   return (
     <span className={`flex flex-wrap gap-x-3 gap-y-1 text-xs ${className}`}>
       {plato.etiquetas.map((et) => (
-        <span key={et}>
+        <span key={et} className="whitespace-nowrap">
           {ICONOS[et] ?? "•"} {t(et as Parameters<typeof t>[0])}
         </span>
       ))}

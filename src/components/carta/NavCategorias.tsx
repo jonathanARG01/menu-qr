@@ -53,7 +53,7 @@ export function NavCategorias({
   }, [activa]);
 
   return (
-    <nav className="sticky top-0 z-10 backdrop-blur" style={{ background: "var(--nav-bg)" }}>
+    <nav className="sticky top-0 z-20 backdrop-blur" style={{ background: "var(--nav-bg)" }}>
       <div ref={barra} className={`mx-auto flex ${claseAncho} gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none]`}>
         {categorias.map((c) => {
           const esActiva = c.id === activa;

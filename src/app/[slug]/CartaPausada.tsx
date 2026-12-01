@@ -12,7 +12,7 @@ export function CartaPausada({
     <main className="flex min-h-screen flex-col items-center justify-center bg-stone-50 px-6 text-center">
       {logo_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logo_url} alt="" className="h-20 w-20 rounded-2xl object-cover shadow-sm" />
+        <img src={logo_url} alt="" className="h-28 w-auto max-w-[240px] object-contain" />
       ) : (
         <span
           className="flex h-20 w-20 items-center justify-center rounded-2xl text-3xl font-bold text-white shadow-sm"

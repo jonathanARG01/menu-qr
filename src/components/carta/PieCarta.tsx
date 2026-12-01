@@ -181,7 +181,7 @@ export function PieCarta({ restaurante }: { restaurante: Restaurante }) {
           className="mx-auto flex max-w-2xl items-center gap-3 rounded-2xl p-2 pl-4 shadow-xl ring-1 ring-black/10"
           style={{ background: "var(--pie-bg)", color: "var(--pie-text)" }}
         >
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+          <span className="min-w-0 flex-1 truncate text-sm font-medium max-[359px]:sr-only">
             {pedidosLlevar && unidades === 0 ? `🛍️ ${t("pedirLlevar")}` : contexto || restaurante.nombre}
           </span>
           {reservar && unidades === 0 && (
