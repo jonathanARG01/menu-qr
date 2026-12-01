@@ -16,7 +16,7 @@ import { Interruptor } from "@/components/Interruptor";
 import { banderaIdioma, IDIOMAS_EXTRA, IDIOMA_EN_ESPANOL } from "@/lib/i18n";
 import { enlaceRed, INFO_RED, REDES, type Redes } from "@/lib/redes";
 import { revalidarCarta } from "../actions";
-import { leerAjustes, SONIDOS_HOJA, type Ajustes, type SonidoHoja } from "@/lib/salon";
+import { leerAjustes, SONIDOS_HOJA, type Ajustes, type Contacto, type SonidoHoja } from "@/lib/salon";
 import { Icono } from "@/components/Icono";
 import { NOMBRE_PLAN, PLAN_PEDIDOS_WHATSAPP, pedidosWhatsappIncluido } from "@/lib/planes";
 
@@ -84,9 +84,9 @@ const SQL_TEMA = (t: Tema) =>
         ? "0037_tema_pintor.sql"
         : t === "escafandra"
           ? "0042_tema_escafandra.sql"
-        : TEMA_INFO[t].grupo === "cafeterias"
-          ? "0033_temas_cafeteria.sql"
-        : "0007_destacados_y_temas.sql";
+          : TEMA_INFO[t].grupo === "cafeterias"
+            ? "0033_temas_cafeteria.sql"
+            : "0007_destacados_y_temas.sql";
 
 export function FormMarca({
   restaurante,
@@ -115,13 +115,23 @@ export function FormMarca({
   const [imagenesDefecto, setImagenesDefecto] = useState(leerAjustes(restaurante.ajustes).imagenes_defecto);
   const [redes, setRedes] = useState<Redes>(leerAjustes(restaurante.ajustes).redes);
   const [portada, setPortada] = useState(leerAjustes(restaurante.ajustes).portada);
+  const [contacto, setContacto] = useState<Contacto>(leerAjustes(restaurante.ajustes).contacto);
   const ajustesGuardados = leerAjustes(restaurante.ajustes);
   const redesLimpias = Object.fromEntries(REDES.map((r) => [r, redes[r].trim()])) as Redes;
-  const ajustesNuevos = { ...ajustesGuardados, sonido_hoja: sonidoHoja, imagenes_defecto: imagenesDefecto, portada, redes: redesLimpias };
+  const contactoLimpio = Object.fromEntries(Object.entries(contacto).map(([k, v]) => [k, v.trim()])) as Contacto;
+  const ajustesNuevos = {
+    ...ajustesGuardados,
+    sonido_hoja: sonidoHoja,
+    imagenes_defecto: imagenesDefecto,
+    portada,
+    contacto: contactoLimpio,
+    redes: redesLimpias,
+  };
   const cambiaronAjustes =
     sonidoHoja !== ajustesGuardados.sonido_hoja ||
     imagenesDefecto !== ajustesGuardados.imagenes_defecto ||
     portada !== ajustesGuardados.portada ||
+    (Object.keys(contactoLimpio) as (keyof Contacto)[]).some((k) => contactoLimpio[k] !== ajustesGuardados.contacto[k]) ||
     REDES.some((r) => redesLimpias[r] !== ajustesGuardados.redes[r]);
   const [grupo, setGrupo] = useState<GrupoTema>(TEMA_INFO[restaurante.tema ?? "clasico"]?.grupo ?? "sencillos");
   const [whatsapp, setWhatsapp] = useState(restaurante.whatsapp ?? "");
@@ -199,6 +209,7 @@ export function FormMarca({
                 sonido_hoja: sonidoHoja,
                 imagenes_defecto: imagenesDefecto,
                 portada,
+                contacto: contactoLimpio,
                 redes: redesLimpias,
               },
             }
@@ -214,7 +225,8 @@ export function FormMarca({
       return avisar(falta ? `Falta ejecutar el SQL ${sql} en Supabase para guardar el diseño.` : mensajeError(error), "error");
     }
     if (restaurante.logo_url && restaurante.logo_url !== logo) borrarFoto(supabase, restaurante.logo_url);
-    if (tieneAjustes && ajustesGuardados.portada && ajustesGuardados.portada !== portada) borrarFoto(supabase, ajustesGuardados.portada);
+    if (tieneAjustes && ajustesGuardados.portada && ajustesGuardados.portada !== portada)
+      borrarFoto(supabase, ajustesGuardados.portada);
     avisar("Cambios guardados");
     await revalidarCarta();
     router.refresh();
@@ -385,7 +397,8 @@ export function FormMarca({
           {tieneAjustes && (
             <div>
               <p className="etiqueta-campo">
-                Foto de portada <span className="font-normal text-suave">(opcional; la usan algunos diseños, como Escafandra)</span>
+                Foto de portada{" "}
+                <span className="font-normal text-suave">(opcional; la usan algunos diseños, como Escafandra)</span>
               </p>
               <div className="flex items-center gap-4">
                 <button
@@ -402,7 +415,12 @@ export function FormMarca({
                 </button>
                 <input ref={inputPortada} type="file" accept="image/*" className="hidden" onChange={elegirPortada} />
                 <div className="text-sm">
-                  <button type="button" onClick={() => inputPortada.current?.click()} className="block text-marca" disabled={subiendoPortada}>
+                  <button
+                    type="button"
+                    onClick={() => inputPortada.current?.click()}
+                    className="block text-marca"
+                    disabled={subiendoPortada}
+                  >
                     {subiendoPortada ? "Subiendo…" : portada ? "Cambiar portada" : "Subir portada"}
                   </button>
                   {portada && (
@@ -528,6 +546,75 @@ export function FormMarca({
             </p>
           )}
         </div>
+
+        {tieneAjustes && (
+          <div className="tarjeta space-y-4 p-5">
+            <div>
+              <h2 className="font-semibold">Contacto</h2>
+              <p className="text-sm text-suave">
+                Sale al final de la carta, con un enlace a Google Maps y un botón a tu WhatsApp (el número de arriba). Si tienes
+                sucursales, cada una muestra su dirección y horario. Lo que dejes vacío no se muestra.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="contacto-direccion" className="etiqueta-campo">
+                  Dirección
+                </label>
+                <input
+                  id="contacto-direccion"
+                  maxLength={200}
+                  value={contacto.direccion}
+                  onChange={(e) => setContacto((c) => ({ ...c, direccion: e.target.value }))}
+                  placeholder="Calle Papudo 527, Cerro Concepción, Valparaíso"
+                  className="campo"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="contacto-horario" className="etiqueta-campo">
+                  Horario
+                </label>
+                <textarea
+                  id="contacto-horario"
+                  maxLength={300}
+                  rows={3}
+                  value={contacto.horario}
+                  onChange={(e) => setContacto((c) => ({ ...c, horario: e.target.value }))}
+                  placeholder={"Lunes a jueves: 10:30 a 18:00\nViernes y sábado: 10:30 a 22:00"}
+                  className="campo"
+                />
+              </div>
+              <div>
+                <label htmlFor="contacto-telefono" className="etiqueta-campo">
+                  Teléfono
+                </label>
+                <input
+                  id="contacto-telefono"
+                  type="tel"
+                  maxLength={40}
+                  value={contacto.telefono}
+                  onChange={(e) => setContacto((c) => ({ ...c, telefono: e.target.value }))}
+                  placeholder="+56 32 123 4567"
+                  className="campo"
+                />
+              </div>
+              <div>
+                <label htmlFor="contacto-correo" className="etiqueta-campo">
+                  Correo
+                </label>
+                <input
+                  id="contacto-correo"
+                  type="email"
+                  maxLength={120}
+                  value={contacto.correo}
+                  onChange={(e) => setContacto((c) => ({ ...c, correo: e.target.value }))}
+                  placeholder="hola@turestaurante.cl"
+                  className="campo"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {tieneAjustes && (
           <div className="tarjeta space-y-4 p-5">
