@@ -92,6 +92,8 @@ export const TUTORIALES: Tutorial[] = [
             },
           },
         ],
+        consejo:
+          "Cuando llega algo nuevo (un pedido, un aviso de mesa, una comanda o una reserva), Salón, Para llevar, Cocina y Reservas muestran un número en el menú. Se borra solo al entrar a esa sección.",
       },
       {
         id: "carta",
@@ -164,7 +166,7 @@ export const TUTORIALES: Tutorial[] = [
         id: "marca",
         titulo: "Elige el diseño y tus datos",
         resumen:
-          "En Marca eliges cómo se ve la carta (decenas de diseños, y nuevos cada mes), subes tu logo, escribes tu WhatsApp y activas los idiomas para turistas.",
+          "En Marca eliges cómo se ve la carta (decenas de diseños, y nuevos cada mes), subes tu logo y una foto de portada de tu local, escribes tu WhatsApp y activas los idiomas para turistas.",
         imagenes: [
           {
             src: "dueno-marca",
@@ -181,6 +183,8 @@ export const TUTORIALES: Tutorial[] = [
             pie: "Más abajo: logo, nombre, moneda, WhatsApp e idiomas de la carta.",
           },
         ],
+        consejo:
+          "La foto de portada (Subir portada) aparece arriba de la carta en los diseños que la usan: elige una de tu terraza, tu fachada o tu mejor plato.",
       },
       {
         id: "qr",
@@ -395,7 +399,7 @@ export const TUTORIALES: Tutorial[] = [
         id: "cliente",
         titulo: "Lo que ve tu cliente",
         resumen:
-          "Al escanear el QR de la mesa, el cliente ve tu carta en su idioma, puede pedir, llamar al mesero y pedir la cuenta. Todo llega al salón como aviso.",
+          "Al escanear el QR de la mesa, el cliente ve tu carta en su idioma. Si toca un plato, lo ve en grande con su foto, la descripción completa y sus opciones. Desde ahí puede pedir, llamar al mesero y pedir la cuenta. Todo llega al salón como aviso.",
         imagenes: [{ src: "cliente-carta", alt: "Carta de Aroma Café en el celular del cliente" }],
         consejo: "Prueba tú mismo: escanea un QR de mesa y haz un pedido. Mira cómo le llega al mesero y a la cocina.",
       },
@@ -427,14 +431,15 @@ export const TUTORIALES: Tutorial[] = [
               2: "Pisos o salones (Salón principal, Terraza) con mesas ocupadas y personas.",
               8: "Clientes en la lista de espera de la puerta.",
               3: "Buscar un plato: encuentra en qué mesas está pedido.",
-              4: "Naranjo: mesa ocupada. Muestra personas/lugares y minutos desde que se abrió.",
+              4: "Naranjo: mesa ocupada. Muestra personas/lugares y el tiempo desde que se abrió (en minutos, o en horas y minutos si pasa de una hora, por ejemplo 1 h 4′).",
               5: "Gris: mesa libre. La bolita con iniciales es el mesero a cargo.",
               6: "Verde con ✓: la cocina terminó un pedido; hay que llevarlo.",
               7: "Plano o Lista: la lista es más cómoda en el celular.",
             },
           },
         ],
-        consejo: "Una mesa con un punto rojo en la esquina tiene un aviso sin atender.",
+        consejo:
+          "Una mesa con un punto rojo en la esquina tiene un aviso sin atender. Si estás en otra sección, el número junto a Salón en el menú te dice cuántos avisos nuevos llegaron.",
       },
       {
         id: "vistas",
@@ -640,7 +645,7 @@ export const TUTORIALES: Tutorial[] = [
           {
             src: "mesero-celular",
             alt: "Salón en el celular del mesero",
-            marcas: { 1: "Avisos de las mesas.", 2: "Toca una mesa para abrirla.", 3: "Menú de abajo: Salón y Cocina." },
+            marcas: { 1: "Avisos de las mesas.", 2: "Toca una mesa para abrirla.", 3: "Menú de abajo: Salón y Cocina. Un número encima te avisa lo nuevo en cada una." },
           },
           {
             src: "mesero-celular-mesa",
@@ -679,13 +684,13 @@ export const TUTORIALES: Tutorial[] = [
         id: "comanda",
         titulo: "Lee una comanda",
         resumen:
-          "Cada tarjeta es un pedido. Las más antiguas van primero. El color de arriba cambia con el tiempo: verde recién llegó, naranjo lleva varios minutos y rojo está demorado.",
+          "Cada tarjeta es un pedido. Las más antiguas van primero. El color de arriba cambia con el tiempo: verde recién llegó, naranjo lleva varios minutos y rojo está demorado. Si pasa de una hora, el tiempo se muestra en horas y minutos (1 h 15′).",
         imagenes: [
           {
             src: "cocina-comandas",
             alt: "Pantalla de comandas de cocina",
             marcas: {
-              1: "Mesa, mesero que la tomó, minutos esperando y hora del pedido.",
+              1: "Mesa, mesero que la tomó, tiempo esperando y hora del pedido.",
               2: "Cantidad de cada plato (2×).",
               3: "Nota del mesero o del cliente: léela siempre.",
               4: "Empezar: tócalo cuando comienzas a prepararlo.",
